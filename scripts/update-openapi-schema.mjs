@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.4.0",
+  version: "1.4.1",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -2403,18 +2403,84 @@ Object.assign(api.components.schemas, {
     additionalProperties: false,
     required: ["prompt"],
     description:
-      "MiniMax H3 video generation with stereo audio included (4-15s). Billed per second by resolution: 768p = 62, 2k = 100 credits/s.",
+      "MiniMax H3 video generation with stereo audio always included. Three exclusive modes: text-to-video, first/last-frame image-to-video, or reference-to-video (up to 9 reference images plus up to 3 reference audio clips). 4-30s at 480p/768p/1080p, 4-15s at 2k. Billed per second by resolution: 480p = 17, 768p = 25, 1080p = 39, 2k = 42 credits/s; clips over 15s and priority=true each double the rate; reference images beyond 5 cost 14 credits each (times the same multiplier).",
     properties: {
       prompt: charLimitedPrompt(5000),
       first_frame_image: publicUrl,
-      last_frame_image: publicUrl,
+      last_frame_image: {
+        ...publicUrl,
+        description:
+          "Publicly reachable HTTP(S) URL. Requires first_frame_image.",
+      },
+      reference_image_urls: {
+        ...publicUrls(9),
+        description:
+          "Up to 9 reference images (JPG, PNG, WEBP or HEIC, up to 30 MB, 256-5760 px per side). Cannot be combined with first/last frame. The first 5 are free; each extra image costs 14 credits times the duration/priority multiplier.",
+      },
+      reference_audio_urls: {
+        ...publicUrls(3),
+        description:
+          "Up to 3 MP3 or WAV clips (2-15 s each, 15 s in total, up to 15 MB) for voice, music or sound. Requires at least one reference image. Free.",
+      },
       aspect_ratio: enumString(
-        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
-        { default: "16:9" },
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+        {
+          description:
+            "Text-to-video: one of the six ratios (default 16:9; adaptive is rejected). Reference-to-video: adaptive (default) or a ratio. Ignored for first/last-frame image-to-video, which follows the first frame.",
+        },
       ),
-      resolution: enumString(["768p", "2k"], { default: "768p" }),
-      duration: { type: "integer", minimum: 4, maximum: 15, default: 6 },
+      resolution: enumString(["480p", "768p", "1080p", "2k"], {
+        default: "768p",
+        description: "Case-insensitive. Selects the per-second rate.",
+      }),
+      duration: {
+        type: "integer",
+        minimum: 4,
+        maximum: 30,
+        default: 6,
+        description:
+          "Seconds. 4-30 at 480p/768p/1080p, 4-15 at 2k. Clips longer than 15 s cost 2x per second.",
+      },
+      priority: {
+        type: "boolean",
+        default: false,
+        description: "Priority lane: faster queueing at 2x the price.",
+      },
+      generate_audio: {
+        type: "boolean",
+        enum: [true],
+        default: true,
+        description:
+          "Only true is accepted: the output always carries native stereo audio.",
+      },
     },
+    allOf: [
+      disallowPropertyGroupsTogether(
+        ["first_frame_image", "last_frame_image"],
+        ["reference_image_urls", "reference_audio_urls"],
+      ),
+      {
+        anyOf: [
+          { not: hasProperty("last_frame_image") },
+          hasProperty("first_frame_image"),
+        ],
+      },
+      {
+        anyOf: [
+          { not: hasProperty("reference_audio_urls") },
+          hasProperty("reference_image_urls"),
+        ],
+      },
+      {
+        not: {
+          required: ["resolution", "duration"],
+          properties: {
+            resolution: enumString(["2k"]),
+            duration: { type: "integer", minimum: 16 },
+          },
+        },
+      },
+    ],
   },
   Hailuo23SubmitRequest: {
     type: "object",

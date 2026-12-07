@@ -553,8 +553,8 @@ export const publicModels = [
     example: {
       prompt: "A cellist performing on a sunlit wooden stage, expressive bow motion",
       aspect_ratio: "16:9",
-      resolution: "768p",
-      duration: 6,
+      resolution: "1080p",
+      duration: 20,
     },
   },
   {

@@ -1,15 +1,18 @@
 ---
 title: "MiniMax H3"
-description: "Generate 4-15 second MiniMax H3 videos with stereo audio from text or first/last frames at 768p or 2K"
+description: "Generate 4-30 second MiniMax H3 videos with stereo audio from text, first/last frames, or reference images and audio, at 480p to 2K"
 icon: "video"
 ---
 
 ## MiniMax H3
 
-MiniMax H3 is MiniMax's flagship video generation model with built-in stereo audio. Use `minimax-h3` for text-to-video or first/last-frame image-to-video from 4 to 15 seconds at 768p or 2K.
+MiniMax H3 is MiniMax's flagship video generation model with built-in stereo audio. Use `minimax-h3` at `480p`, `768p`, `1080p` or `2k`, from 4 to 30 seconds (2K up to 15). Pick one of three modes per request:
 
-- **Text-to-video**: omit `first_frame_image` and `last_frame_image`; `aspect_ratio` controls framing.
-- **Image-to-video**: pass `first_frame_image`, with optional `last_frame_image` for end-frame control. Framing follows the input image.
+- **Text-to-video**: send only `prompt`; `aspect_ratio` controls framing.
+- **Image-to-video**: pass `first_frame_image`, with optional `last_frame_image` for the end frame. Framing follows the first frame, and `aspect_ratio` is ignored.
+- **Reference-to-video**: pass up to 9 `reference_image_urls` (characters, products, scenes), plus up to 3 optional `reference_audio_urls` (voice, music or sound) for the character to speak or sing with. Reference audio needs at least one reference image.
+
+Frames and references cannot be mixed in one request.
 
 ### Request parameters
 
@@ -18,18 +21,38 @@ MiniMax H3 is MiniMax's flagship video generation model with built-in stereo aud
 | `prompt` | Yes | Non-blank text, 1–5,000 characters |
 | `first_frame_image` | No | Public HTTP(S) URL for the start frame |
 | `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
-| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4`, `21:9`. Applies to text-to-video |
-| `resolution` | No | `768p` (default) or `2k` (case-insensitive) |
-| `duration` | No | Integer seconds from `4` to `15`, default `6` |
+| `reference_image_urls` | No | Up to 9 public image URLs (JPG, PNG, WEBP or HEIC, up to 30 MB, 256–5,760 px per side) |
+| `reference_audio_urls` | No | Up to 3 public MP3 or WAV URLs (2–15 s each, 15 s in total, up to 15 MB); requires `reference_image_urls` |
+| `aspect_ratio` | No | `16:9` (default for text), `9:16`, `1:1`, `4:3`, `3:4`, `21:9`; `adaptive` (default with reference images) is accepted only with reference images |
+| `resolution` | No | `480p`, `768p` (default), `1080p` or `2k` (case-insensitive) |
+| `duration` | No | Integer seconds, `4`–`30` (default `6`); `4`–`15` at `2k` |
+| `priority` | No | `true` uses the priority lane for faster queueing at 2× the price; default `false` |
+| `generate_audio` | No | Only `true` is accepted: every video has stereo audio |
 
-Each request produces one video with stereo audio included at no extra cost.
+Reference videos are not accepted.
+
+Text-to-video at 1080p:
 
 ```json
 {
-  "prompt": "An express train curving across a snowy alpine viaduct at twilight, warm cabin windows glowing",
+  "prompt": "An express train curving across a snowy alpine viaduct at twilight, warm cabin windows glowing, wheels clacking",
   "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "duration": 20
+}
+```
+
+Reference-to-video with a voice clip on the priority lane:
+
+```json
+{
+  "prompt": "The woman from image 1 gives a short welcome speech on a rooftop at night, using the voice in the reference audio",
+  "reference_image_urls": ["https://example.com/host.png"],
+  "reference_audio_urls": ["https://example.com/welcome.mp3"],
+  "aspect_ratio": "9:16",
   "resolution": "768p",
-  "duration": 6
+  "duration": 10,
+  "priority": true
 }
 ```
 
@@ -42,25 +65,33 @@ Submit to `POST /api/v1/task/submit/minimax-h3`. Save the returned `data.task_id
   "data": {
     "task_id": "9f20e4a1-6d38-4b11-8e52-71c39a0d4f03",
     "status": "SUCCEEDED",
-    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/minimax-h3.mp4"],
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/07/minimax-h3.mp4"],
     "error": "",
-    "credits_deducted": 372
+    "credits_deducted": 1560
   },
   "request_id": "1d84c9b0-32a7-4e60-9b18-50f72e1a8c04"
 }
 ```
 
+Output is 24 fps with stereo audio. At `16:9`, `480p` renders 832×480, `768p` 1344×768, `1080p` 1920×1080 and `2k` 2560×1440; other ratios keep the same short side (for example `21:9` at `1080p` is 2520×1080).
+
 ### Pricing
 
 MiniMax H3 is billed per second by resolution, with stereo audio included.
 
-| Resolution | Credits per second |
-| --- | --- |
-| 768p | 62 |
-| 2k | 100 |
+| Resolution | Up to 15 s | 16–30 s | Priority, up to 15 s | Priority, 16–30 s |
+| --- | --- | --- | --- | --- |
+| 480p | 17 | 34 | 34 | 68 |
+| 768p | 25 | 50 | 50 | 100 |
+| 1080p | 39 | 78 | 78 | 156 |
+| 2k | 42 | – | 84 | – |
+
+Credits per second. A clip longer than 15 seconds is billed at the doubled rate for its whole length.
+
+The first 5 reference images are free. Each extra image costs 14 credits, times the same multiplier (×2 over 15 seconds, ×2 again with `priority`). Reference audio and first/last frames are free.
 
 <Note>
-  Example: the default 6-second 768p video costs 62 × 6 = 372 credits; a 6-second 2K video costs 100 × 6 = 600 credits. `/pricing` remains the current source of truth.
+  Examples: the default 6-second 768p video costs 25 × 6 = 150 credits; 1080p for 20 seconds costs 39 × 2 × 20 = 1,560 credits; 2K for 15 seconds on the priority lane costs 42 × 2 × 15 = 1,260 credits; 7 reference images at 480p for 5 seconds cost 17 × 5 + 2 × 14 = 113 credits. Failed tasks are refunded. `/pricing` remains the current source of truth.
 </Note>
 
 See the [MiniMax H3 API reference](/api-reference/endpoint/submit-minimax-h3) for the machine-readable Schema.

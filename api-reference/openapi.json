@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wizzx AI API",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "description": "Wizzx asynchronous image, video, and audio generation API. Model keys are placed in the submit URL. Submit returns a Wizzx task_id; poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
     "license": {
       "name": "MIT",
@@ -10149,8 +10149,8 @@
               "example": {
                 "prompt": "A cellist performing on a sunlit wooden stage, expressive bow motion",
                 "aspect_ratio": "16:9",
-                "resolution": "768p",
-                "duration": 6
+                "resolution": "1080p",
+                "duration": 20
               }
             }
           }
@@ -20498,7 +20498,7 @@
         "required": [
           "prompt"
         ],
-        "description": "MiniMax H3 video generation with stereo audio included (4-15s). Billed per second by resolution: 768p = 62, 2k = 100 credits/s.",
+        "description": "MiniMax H3 video generation with stereo audio always included. Three exclusive modes: text-to-video, first/last-frame image-to-video, or reference-to-video (up to 9 reference images plus up to 3 reference audio clips). 4-30s at 480p/768p/1080p, 4-15s at 2k. Billed per second by resolution: 480p = 17, 768p = 25, 1080p = 39, 2k = 42 credits/s; clips over 15s and priority=true each double the rate; reference images beyond 5 cost 14 credits each (times the same multiplier).",
         "properties": {
           "prompt": {
             "type": "string",
@@ -20516,7 +20516,29 @@
             "type": "string",
             "format": "uri",
             "pattern": "^https?://",
-            "description": "Publicly reachable HTTP(S) URL."
+            "description": "Publicly reachable HTTP(S) URL. Requires first_frame_image."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "maxItems": 9,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://",
+              "description": "Publicly reachable HTTP(S) URL."
+            },
+            "description": "Up to 9 reference images (JPG, PNG, WEBP or HEIC, up to 30 MB, 256-5760 px per side). Cannot be combined with first/last frame. The first 5 are free; each extra image costs 14 credits times the duration/priority multiplier."
+          },
+          "reference_audio_urls": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://",
+              "description": "Publicly reachable HTTP(S) URL."
+            },
+            "description": "Up to 3 MP3 or WAV clips (2-15 s each, 15 s in total, up to 15 MB) for voice, music or sound. Requires at least one reference image. Free."
           },
           "aspect_ratio": {
             "type": "string",
@@ -20526,25 +20548,155 @@
               "1:1",
               "4:3",
               "3:4",
-              "21:9"
+              "21:9",
+              "adaptive"
             ],
-            "default": "16:9"
+            "description": "Text-to-video: one of the six ratios (default 16:9; adaptive is rejected). Reference-to-video: adaptive (default) or a ratio. Ignored for first/last-frame image-to-video, which follows the first frame."
           },
           "resolution": {
             "type": "string",
             "enum": [
+              "480p",
               "768p",
+              "1080p",
               "2k"
             ],
-            "default": "768p"
+            "default": "768p",
+            "description": "Case-insensitive. Selects the per-second rate."
           },
           "duration": {
             "type": "integer",
             "minimum": 4,
-            "maximum": 15,
-            "default": 6
+            "maximum": 30,
+            "default": 6,
+            "description": "Seconds. 4-30 at 480p/768p/1080p, 4-15 at 2k. Clips longer than 15 s cost 2x per second."
+          },
+          "priority": {
+            "type": "boolean",
+            "default": false,
+            "description": "Priority lane: faster queueing at 2x the price."
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "default": true,
+            "description": "Only true is accepted: the output always carries native stereo audio."
           }
-        }
+        },
+        "allOf": [
+          {
+            "not": {
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "first_frame_image"
+                      ],
+                      "properties": {
+                        "first_frame_image": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "last_frame_image"
+                      ],
+                      "properties": {
+                        "last_frame_image": {}
+                      }
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "reference_image_urls"
+                      ],
+                      "properties": {
+                        "reference_image_urls": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "reference_audio_urls"
+                      ],
+                      "properties": {
+                        "reference_audio_urls": {}
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "required": [
+                    "last_frame_image"
+                  ],
+                  "properties": {
+                    "last_frame_image": {}
+                  }
+                }
+              },
+              {
+                "required": [
+                  "first_frame_image"
+                ],
+                "properties": {
+                  "first_frame_image": {}
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "required": [
+                    "reference_audio_urls"
+                  ],
+                  "properties": {
+                    "reference_audio_urls": {}
+                  }
+                }
+              },
+              {
+                "required": [
+                  "reference_image_urls"
+                ],
+                "properties": {
+                  "reference_image_urls": {}
+                }
+              }
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "resolution",
+                "duration"
+              ],
+              "properties": {
+                "resolution": {
+                  "type": "string",
+                  "enum": [
+                    "2k"
+                  ]
+                },
+                "duration": {
+                  "type": "integer",
+                  "minimum": 16
+                }
+              }
+            }
+          }
+        ]
       },
       "Hailuo23SubmitRequest": {
         "type": "object",

@@ -1,15 +1,18 @@
 ---
 title: "MiniMax H3"
-description: "使用 MiniMax H3 从文本或首尾帧生成 4–15 秒、768p 或 2K 立体声视频"
+description: "使用 MiniMax H3 从文本、首尾帧或参考图加参考音频，生成 4–30 秒、480p 到 2K 的立体声视频"
 icon: "video"
 ---
 
 ## MiniMax H3
 
-MiniMax H3 是 MiniMax 的旗舰视频生成模型，原生内置立体声音频。`minimax-h3` 支持文生视频与首尾帧图生视频，输出 768p 或 2K、时长 4–15 秒。
+MiniMax H3 是 MiniMax 的旗舰视频生成模型，原生内置立体声音频。`minimax-h3` 支持 `480p`、`768p`、`1080p`、`2k` 四档分辨率，时长 4–30 秒（2K 最长 15 秒）。每个请求选择以下一种模式：
 
-- **文生视频**：省略 `first_frame_image` 与 `last_frame_image`，通过 `aspect_ratio` 控制画幅。
-- **图生视频**：传 `first_frame_image`，可搭配 `last_frame_image` 控制尾帧，输出画幅跟随输入图片。
+- **文生视频**：只传 `prompt`，通过 `aspect_ratio` 控制画幅。
+- **图生视频**：传 `first_frame_image`，可搭配 `last_frame_image` 控制尾帧。画幅跟随首帧，`aspect_ratio` 会被忽略。
+- **参考生视频**：传最多 9 张 `reference_image_urls`（人物、商品、场景），可再加最多 3 段 `reference_audio_urls`（人声、音乐或音效），让角色用这段声音说话或演唱。参考音频至少要搭配 1 张参考图。
+
+首尾帧与参考素材不能在同一个请求中混用。
 
 ### 请求参数
 
@@ -18,18 +21,38 @@ MiniMax H3 是 MiniMax 的旗舰视频生成模型，原生内置立体声音频
 | `prompt` | 是 | 非空文本，1–5,000 个字符 |
 | `first_frame_image` | 否 | 首帧公网 HTTP(S) URL |
 | `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
-| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`；适用于文生视频 |
-| `resolution` | 否 | `768p`（默认）或 `2k`（不区分大小写） |
-| `duration` | 否 | `4`–`15` 的整数秒，默认 `6` |
+| `reference_image_urls` | 否 | 最多 9 个公网图片 URL（JPG、PNG、WEBP 或 HEIC，单张不超过 30 MB，每边 256–5,760 px） |
+| `reference_audio_urls` | 否 | 最多 3 个公网 MP3 或 WAV URL（每段 2–15 秒、合计不超过 15 秒、单个不超过 15 MB）；依赖 `reference_image_urls` |
+| `aspect_ratio` | 否 | `16:9`（文生视频默认）、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`；`adaptive` 只能和参考图一起用（参考生视频的默认值） |
+| `resolution` | 否 | `480p`、`768p`（默认）、`1080p` 或 `2k`（不区分大小写） |
+| `duration` | 否 | 整数秒，`4`–`30`（默认 `6`）；`2k` 为 `4`–`15` |
+| `priority` | 否 | `true` 走优先通道，排队更快，价格为 2 倍；默认 `false` |
+| `generate_audio` | 否 | 只接受 `true`：所有视频都带立体声音轨 |
 
-每个请求生成一个包含立体声音轨的视频，音频不额外收费。
+不支持参考视频。
+
+1080p 文生视频：
 
 ```json
 {
-  "prompt": "暮色中一列特快列车驶过白雪覆盖的高山高架桥，车厢窗户亮着温暖灯光",
+  "prompt": "暮色中一列特快列车驶过白雪覆盖的高山高架桥，车厢窗户亮着温暖灯光，车轮声有节奏地响着",
   "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "duration": 20
+}
+```
+
+带人声参考的参考生视频，走优先通道：
+
+```json
+{
+  "prompt": "图 1 里的女人夜晚在天台上做一段简短的欢迎致辞，使用参考音频里的声音",
+  "reference_image_urls": ["https://example.com/host.png"],
+  "reference_audio_urls": ["https://example.com/welcome.mp3"],
+  "aspect_ratio": "9:16",
   "resolution": "768p",
-  "duration": 6
+  "duration": 10,
+  "priority": true
 }
 ```
 
@@ -42,25 +65,33 @@ MiniMax H3 是 MiniMax 的旗舰视频生成模型，原生内置立体声音频
   "data": {
     "task_id": "9f20e4a1-6d38-4b11-8e52-71c39a0d4f03",
     "status": "SUCCEEDED",
-    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/minimax-h3.mp4"],
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/07/minimax-h3.mp4"],
     "error": "",
-    "credits_deducted": 372
+    "credits_deducted": 1560
   },
   "request_id": "1d84c9b0-32a7-4e60-9b18-50f72e1a8c04"
 }
 ```
 
+输出为 24 fps，带立体声。`16:9` 下 `480p` 输出 832×480，`768p` 输出 1344×768，`1080p` 输出 1920×1080，`2k` 输出 2560×1440；其他宽高比保持相同短边（例如 `1080p` 的 `21:9` 为 2520×1080）。
+
 ### 计费
 
 MiniMax H3 按秒计费，单价由分辨率决定，包含立体声音频。
 
-| 分辨率 | 积分/秒 |
-| --- | --- |
-| 768p | 62 |
-| 2k | 100 |
+| 分辨率 | 15 秒以内 | 16–30 秒 | 优先通道，15 秒以内 | 优先通道，16–30 秒 |
+| --- | --- | --- | --- | --- |
+| 480p | 17 | 34 | 34 | 68 |
+| 768p | 25 | 50 | 50 | 100 |
+| 1080p | 39 | 78 | 78 | 156 |
+| 2k | 42 | – | 84 | – |
+
+单位为积分/秒。超过 15 秒的视频整段按翻倍后的单价计费。
+
+前 5 张参考图免费，之后每张 14 积分，同样乘以倍数（超过 15 秒 ×2，开启 `priority` 再 ×2）。参考音频和首尾帧不收费。
 
 <Note>
-  示例：默认 6 秒 768p 视频消耗 62 × 6 = 372 积分；6 秒 2K 视频消耗 100 × 6 = 600 积分。仍应以 `/pricing` 返回值为当前事实依据。
+  示例：默认 6 秒 768p 视频消耗 25 × 6 = 150 积分；1080p 20 秒消耗 39 × 2 × 20 = 1,560 积分；2K 15 秒走优先通道消耗 42 × 2 × 15 = 1,260 积分；480p 5 秒、7 张参考图消耗 17 × 5 + 2 × 14 = 113 积分。失败任务会退回积分。仍应以 `/pricing` 返回值为当前事实依据。
 </Note>
 
 机器可读 Schema 请查看 [MiniMax H3 API 参考](/zh/api-reference/endpoint/submit-minimax-h3)。

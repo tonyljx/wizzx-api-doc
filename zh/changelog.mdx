@@ -4,6 +4,18 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月7日">
+
+### MiniMax H3：新增 480p 与 1080p、最长 30 秒、参考图与参考音频、优先通道，并降价
+
+- **[MiniMax H3](/zh/models/minimax-h3)**（`minimax-h3`）的 `resolution` 在 `768p`、`2k` 之外新增 `480p` 和 `1080p`，`duration` 最长 30 秒（2K 仍为 4–15 秒）。
+- 新增参考生视频模式：最多 9 张 `reference_image_urls`，加最多 3 段 MP3 或 WAV 格式的 `reference_audio_urls`（人声、音乐或音效，至少搭配 1 张参考图）。不能与 `first_frame_image` / `last_frame_image` 同时使用。
+- 新增 `priority` 参数：`true` 走更快的优先通道，价格为 2 倍。
+- 每秒价格下调：480p = 17、768p = 25（原 62）、1080p = 39、2K = 42（原 100）积分。超过 15 秒和 `priority` 各使单价翻倍；前 5 张以外的参考图每张 14 积分，同样乘以倍数。详见[计费](/zh/pricing)。
+- `generate_audio: false` 和 `reference_video_urls` 改为返回 422，不再被静默忽略。OpenAPI `v1.4.1` 已同步新 Schema。
+
+</Update>
+
 <Update label="2026年12月2日">
 
 ### 新增 50 款图像与视频模型及存量模型升级

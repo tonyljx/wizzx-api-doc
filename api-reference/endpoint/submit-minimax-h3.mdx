@@ -1,12 +1,12 @@
 ---
 title: "Submit MiniMax H3 task"
-description: "POST a MiniMax H3 text-to-video or first/last-frame video task"
+description: "POST a MiniMax H3 text-to-video, first/last-frame or reference-to-video task"
 openapi: "POST /api/v1/task/submit/minimax-h3"
 ---
 
 ## Submit task
 
-`prompt` is required (1–5,000 characters). Omit frame fields for text-to-video, or pass `first_frame_image` (and optional `last_frame_image`) for image-to-video. `resolution` is `768p` (default) or `2k`, and `duration` is 4–15 seconds (default 6).
+`prompt` is required (1–5,000 characters). Send it alone for text-to-video, add `first_frame_image` (and optional `last_frame_image`) for image-to-video, or add up to 9 `reference_image_urls` plus up to 3 `reference_audio_urls` for reference-to-video. Frames and references cannot be combined. `resolution` is `480p`, `768p` (default), `1080p` or `2k`; `duration` is 4–30 seconds (default 6), up to 15 at `2k`. `priority: true` uses the faster priority lane at 2× the price.
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -14,11 +14,11 @@ curl --fail-with-body --silent --show-error \
   -H "Authorization: Bearer <api_key>" \
   -H "Content-Type: application/json" \
   --data '{
-    "prompt": "Ocean waves rolling over volcanic black sand at sunrise",
+    "prompt": "Ocean waves rolling over volcanic black sand at sunrise, seabirds calling",
     "aspect_ratio": "16:9",
-    "resolution": "768p",
-    "duration": 6
+    "resolution": "1080p",
+    "duration": 20
   }'
 ```
 
-The gateway charges per second (stereo audio included): 768p = 62, 2k = 100 credits. Read `/pricing` for the current amount.
+The gateway charges per second with stereo audio included: 480p = 17, 768p = 25, 1080p = 39, 2k = 42 credits. Clips longer than 15 seconds and `priority: true` each double the rate; reference images beyond the first 5 cost 14 credits each, times the same multiplier. Read `/pricing` for the current amount.

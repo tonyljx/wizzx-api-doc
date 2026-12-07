@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07 (v1.4.1)
+
+### Changed
+
+- **MiniMax H3** (`minimax-h3`) moved to a new backend channel (gin-ai-api `feat/minimax-h3-metaso`). Updated the EN/ZH model and endpoint pages, pricing rows, home cards, changelog, and the OpenAPI `MinimaxH3SubmitRequest` schema (`v1.4.1`):
+  - `resolution` adds `480p` and `1080p`; `duration` goes up to 30 seconds (2K stays at 4–15, expressed as a `not` constraint).
+  - New `reference_image_urls` (≤ 9), `reference_audio_urls` (≤ 3, needs reference images), `priority` and `generate_audio` (only `true`). Frames and references are mutually exclusive, and `last_frame_image` needs `first_frame_image`, both as `allOf` constraints.
+  - Prices: 480p = 17, 768p = 25 (was 62), 1080p = 39, 2K = 42 (was 100) credits/s; ×2 over 15 seconds, ×2 with `priority`; +14 per reference image beyond 5, times the multiplier.
+- The `minimax-h3` OpenAPI example now uses 1080p for 20 seconds.
+
 ## 2026-12-02 (v1.4.0)
 
 ### Added

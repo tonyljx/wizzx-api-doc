@@ -16,7 +16,7 @@ Add `callback_url` to a submit request. When the task reaches `SUCCEEDED` or `FA
 ## Before you start
 
 - An HTTPS endpoint reachable from the public internet. For local development, expose your server through a tunnel such as Cloudflare Tunnel or ngrok: `http://`, `localhost`, and private IP addresses are rejected.
-- Your signing secret. Open the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys) and click **Show** on the **Webhook signing secret** card (**Create and show** if your account has no secret yet). Each account has one secret, created the first time you submit a task with `callback_url` or when you create it on that card.
+- Your signing secret. Open [Webhooks](https://wizzx.ai/dashboard/webhooks) in the dashboard and click **Show** on the **Webhook signing secret** card (**Create and show** if your account has no secret yet). Each account has one secret, created the first time you submit a task with `callback_url` or when you create it on that card.
 
 ## Add callback_url to a task
 
@@ -318,7 +318,7 @@ If all 10 attempts fail, the task result is still available from the [task statu
 
 ## Rotate the signing secret
 
-Click **Rotate** on the **Webhook signing secret** card in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). For the next 24 hours every webhook carries two signatures, one per secret, so your endpoint keeps verifying while you deploy the new secret. The libraries accept a request when any signature matches. The new secret can take up to a minute to reach every Wizzx server, so a few webhooks right after you rotate carry only the old signature: keep accepting the old secret until you have deployed the new one.
+Click **Rotate** on the **Webhook signing secret** card on the [Webhooks](https://wizzx.ai/dashboard/webhooks) dashboard page. For the next 24 hours every webhook carries two signatures, one per secret, so your endpoint keeps verifying while you deploy the new secret. The libraries accept a request when any signature matches. The new secret can take up to a minute to reach every Wizzx server, so a few webhooks right after you rotate carry only the old signature: keep accepting the old secret until you have deployed the new one.
 
 If the secret leaked, turn on **Revoke the old secret now** when you rotate. The old secret stops signing within a minute.
 

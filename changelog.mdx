@@ -9,7 +9,7 @@ rss: true
 ### Webhooks: get the task result pushed to your server
 
 - Add `callback_url` to any submit request (`POST /api/v1/task/submit/{model_key}` or `POST /api/v1/music/{action}`). When the task succeeds or fails and its credits are settled, Wizzx sends one `task.succeeded` or `task.failed` event to that URL. See [Webhooks](/api-reference/webhooks).
-- Events are signed with [Standard Webhooks](https://www.standardwebhooks.com/) using your account's signing secret, shown and rotated in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). Failed deliveries are retried up to 10 times over about 70 hours. Webhooks are free.
+- Events are signed with [Standard Webhooks](https://www.standardwebhooks.com/) using your account's signing secret, shown and rotated on the [Webhooks](https://wizzx.ai/dashboard/webhooks) dashboard page. Failed deliveries are retried up to 10 times over about 70 hours. Webhooks are free.
 - Task status responses now include `model_key`. A webhook carries the same `data` object.
 - `kling-ai` no longer forwards `callback_url` to the provider. If you passed it before, you now receive the Wizzx event described above, and an `http://` URL or a port below 1024 returns 400.
 - An invalid `callback_url` returns 400 `invalid_parameter_value`. OpenAPI `v1.5.0` documents the field and the event as a callback on every submit operation.

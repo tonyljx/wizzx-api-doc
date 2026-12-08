@@ -16,7 +16,7 @@ description: "任务结束后，Wizzx 把结果按 Standard Webhooks 签名推�
 ## 开始之前
 
 - 一个公网可访问的 HTTPS 地址。本地开发时，用 Cloudflare Tunnel、ngrok 等隧道把服务暴露出去：`http://`、`localhost` 和内网 IP 都会被拒绝。
-- 签名密钥。打开 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys)，在「回调签名密钥」卡片上点击「查看」（还没有密钥时按钮是「生成并查看」）。每个账号一把密钥，第一次带 `callback_url` 提交任务时自动生成，也可以在这张卡片上直接生成。
+- 签名密钥。打开控制台的 [Webhook 回调](https://wizzx.ai/zh/dashboard/webhooks) 页，在「回调签名密钥」卡片上点击「查看」（还没有密钥时按钮是「生成并查看」）。每个账号一把密钥，第一次带 `callback_url` 提交任务时自动生成，也可以在这张卡片上直接生成。
 
 ## 提交任务时传 callback_url
 
@@ -318,7 +318,7 @@ func handleEvent(job string, event Event) {
 
 ## 轮换签名密钥
 
-在 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys) 的「回调签名密钥」卡片上点击「轮换」。之后 24 小时内，每个回调都带两个签名（新旧密钥各一个），你部署新密钥期间校验照常通过。库只要匹配任意一个签名就会通过。新密钥最多需要 1 分钟同步到所有 Wizzx 服务器，所以轮换后刚发出的少数回调只带旧签名：部署好新密钥之前，请继续接受旧密钥。
+在控制台 [Webhook 回调](https://wizzx.ai/zh/dashboard/webhooks) 页的「回调签名密钥」卡片上点击「轮换」。之后 24 小时内，每个回调都带两个签名（新旧密钥各一个），你部署新密钥期间校验照常通过。库只要匹配任意一个签名就会通过。新密钥最多需要 1 分钟同步到所有 Wizzx 服务器，所以轮换后刚发出的少数回调只带旧签名：部署好新密钥之前，请继续接受旧密钥。
 
 如果密钥泄漏，轮换时打开「立即作废旧密钥」，旧密钥会在 1 分钟内停止签名。
 

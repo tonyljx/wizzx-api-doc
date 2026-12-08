@@ -1,0 +1,330 @@
+---
+title: "Webhooks"
+description: "Get the task result pushed to your callback_url when it finishes, signed with Standard Webhooks"
+---
+
+## How it works
+
+Add `callback_url` to a submit request. When the task reaches `SUCCEEDED` or `FAILED` and its credits are settled, Wizzx sends one signed `POST` to that URL with the same `data` the [task status endpoint](/api-reference/endpoint/task-status) returns.
+
+- Every submit endpoint accepts it: `POST /api/v1/task/submit/{model_key}` for all models and `POST /api/v1/music/{action}` for all Suno actions.
+- One task produces one event, `task.succeeded` or `task.failed`. Tasks in `REVIEW_REQUIRED` are not final, so no event is sent until they are resolved.
+- Only API requests register a webhook. Tasks started in the Wizzx Playground ignore `callback_url`.
+- Polling keeps working. Use the webhook to avoid polling loops, and poll when you need the state on demand.
+- Webhooks are free.
+
+## Before you start
+
+- An HTTPS endpoint reachable from the public internet. For local development, expose your server through a tunnel such as Cloudflare Tunnel or ngrok: `http://`, `localhost`, and private IP addresses are rejected.
+- Your signing secret. Open the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys) and click **Show** on the **Webhook signing secret** card (**Create and show** if your account has no secret yet). Each account has one secret, created the first time you submit a task with `callback_url` or when you create it on that card.
+
+## Add callback_url to a task
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST "https://api.wizzx.ai/api/v1/task/submit/nano-banana-2" \
+  -H "Authorization: Bearer $WIZZX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: job-8812" \
+  --data '{
+    "prompt": "Studio product shot of an anodized aluminum camera on warm slate, soft rim lighting",
+    "aspect_ratio": "16:9",
+    "resolution": "1K",
+    "callback_url": "https://example.com/hooks/wizzx?job=8812"
+  }'
+```
+
+The submit response does not change. Put your own job ID in the query string, as `job=8812` above: the webhook can arrive before your code has stored the `task_id` from the submit response, and the query string lets you match it anyway. Replaying a submit with the same `Idempotency-Key` returns the same task and registers the webhook only once.
+
+| Rule | Detail |
+| --- | --- |
+| Scheme | `https://` only |
+| Length | Up to 2,048 characters |
+| Host | No `user:password@`, no `localhost`, no private or loopback IP address |
+| Port | 443 or 1024–65535 |
+| Empty value | `null` or an empty string means no webhook |
+
+An invalid value returns `400` before any credits are reserved:
+
+```json
+{
+  "error": {
+    "message": "Invalid value for 'callback_url': must use https. Check the API documentation for valid values.",
+    "type": "invalid_request_error",
+    "param": "callback_url",
+    "code": "invalid_parameter_value"
+  },
+  "request_id": "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c"
+}
+```
+
+## The webhook request
+
+```http
+POST /hooks/wizzx?job=8812 HTTP/1.1
+Host: example.com
+Content-Type: application/json
+User-Agent: Wizzx-Webhooks/1.0
+webhook-id: wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44
+webhook-timestamp: 1796724000
+webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
+```
+
+<CodeGroup>
+
+```json task.succeeded
+{
+  "id": "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+  "type": "task.succeeded",
+  "timestamp": "2026-12-08T10:00:00.000Z",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "model_key": "nano-banana-2",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/images/2026/12/08/result.png"],
+    "error": "",
+    "credits_deducted": 48
+  }
+}
+```
+
+```json task.failed
+{
+  "id": "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+  "type": "task.failed",
+  "timestamp": "2026-12-08T10:00:00.000Z",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "model_key": "nano-banana-2",
+    "status": "FAILED",
+    "result_urls": null,
+    "error": "Generation failed. Please try again later.",
+    "credits_deducted": 0
+  }
+}
+```
+
+</CodeGroup>
+
+| Field | Content |
+| --- | --- |
+| `id` | Event ID, the same value as the `webhook-id` header. Deduplicate on it |
+| `type` | `task.succeeded` or `task.failed` |
+| `timestamp` | When the task finished. It stays the same on every retry, unlike the `webhook-timestamp` header |
+| `data` | Exactly what `GET /api/v1/task/{task_id}` returns in `data`, including `model_key` and, for music tasks, `result` |
+
+`result_urls` is `null` for failed tasks and for music actions that produce no media, such as `lyrics` or `bpm`. A failed task has its reserved credits refunded, so `credits_deducted` is `0`.
+
+## Verify the signature
+
+Each request is signed with [Standard Webhooks](https://www.standardwebhooks.com/). The official `standardwebhooks` libraries verify it for you:
+
+1. **Verify the raw body.** Pass the exact bytes you received. Parsing the JSON and serializing it again changes the bytes, and the signature no longer matches.
+2. **Reject old timestamps.** The libraries reject a `webhook-timestamp` more than 5 minutes from your server clock, which stops replayed requests. Keep your clock in sync.
+3. **Deduplicate on `webhook-id`.** Delivery is at least once, so the same event can arrive more than once.
+
+<CodeGroup>
+
+```js Node.js (Express)
+import express from "express";
+import { Webhook } from "standardwebhooks";
+
+const app = express();
+const webhook = new Webhook(process.env.WIZZX_WEBHOOK_SECRET); // whsec_...
+const processed = new Set(); // Use your database in production.
+
+app.post(
+  "/hooks/wizzx",
+  express.raw({ type: "application/json" }), // keep the raw bytes
+  (req, res) => {
+    let event;
+    try {
+      // Checks the signature and rejects timestamps more than 5 minutes off.
+      event = webhook.verify(req.body, req.headers);
+    } catch {
+      return res.status(400).send("invalid signature");
+    }
+
+    res.sendStatus(204); // acknowledge first, then do the slow work
+
+    if (processed.has(event.id)) return; // a retry of an event you already have
+    processed.add(event.id);
+    setImmediate(() => handleEvent(req.query.job, event));
+  },
+);
+
+function handleEvent(job, event) {
+  if (event.type === "task.succeeded") {
+    // Download event.data.result_urls and store them for your job.
+    console.log(job, event.data.task_id, event.data.result_urls);
+  } else if (event.type === "task.failed") {
+    // Credits were refunded; event.data.error says why.
+    console.log(job, event.data.task_id, event.data.error);
+  }
+  // Ignore any other type: new event types may be added.
+}
+
+app.listen(process.env.PORT ?? 3000);
+```
+
+```python Python (Flask)
+import os
+import threading
+
+from flask import Flask, request
+from standardwebhooks.webhooks import Webhook, WebhookVerificationError
+
+app = Flask(__name__)
+webhook = Webhook(os.environ["WIZZX_WEBHOOK_SECRET"])  # whsec_...
+processed = set()  # Use your database in production.
+
+
+@app.post("/hooks/wizzx")
+def wizzx_webhook():
+    try:
+        # Verify the raw bytes; rejects timestamps more than 5 minutes off.
+        event = webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "invalid signature", 400
+
+    if event["id"] not in processed:  # skip retries of an event you already have
+        processed.add(event["id"])
+        job = request.args.get("job")
+        # Hand off to a worker so the response goes out right away.
+        threading.Thread(target=handle_event, args=(job, event)).start()
+    return "", 204
+
+
+def handle_event(job, event):
+    if event["type"] == "task.succeeded":
+        # Download event["data"]["result_urls"] and store them for your job.
+        print(job, event["data"]["task_id"], event["data"]["result_urls"], flush=True)
+    elif event["type"] == "task.failed":
+        # Credits were refunded; event["data"]["error"] says why.
+        print(job, event["data"]["task_id"], event["data"]["error"], flush=True)
+    # Ignore any other type: new event types may be added.
+```
+
+```go Go
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"sync"
+
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
+)
+
+type Event struct {
+	ID   string `json:"id"`
+	Type string `json:"type"`
+	Data struct {
+		TaskID     string   `json:"task_id"`
+		ModelKey   string   `json:"model_key"`
+		Status     string   `json:"status"`
+		ResultURLs []string `json:"result_urls"`
+		Error      string   `json:"error"`
+	} `json:"data"`
+}
+
+func main() {
+	wh, err := standardwebhooks.NewWebhook(os.Getenv("WIZZX_WEBHOOK_SECRET")) // whsec_...
+	if err != nil {
+		log.Fatal(err)
+	}
+	var processed sync.Map // Use your database in production.
+
+	http.HandleFunc("POST /hooks/wizzx", func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+		if err != nil {
+			http.Error(w, "invalid body", http.StatusBadRequest)
+			return
+		}
+		// Verify the raw bytes; rejects timestamps more than 5 minutes off.
+		if err := wh.Verify(body, r.Header); err != nil {
+			http.Error(w, "invalid signature", http.StatusBadRequest)
+			return
+		}
+		var event Event
+		if err := json.Unmarshal(body, &event); err != nil {
+			http.Error(w, "invalid body", http.StatusBadRequest)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent) // acknowledge first, then do the slow work
+
+		if _, seen := processed.LoadOrStore(event.ID, true); seen {
+			return // a retry of an event you already have
+		}
+		go handleEvent(r.URL.Query().Get("job"), event)
+	})
+	log.Fatal(http.ListenAndServe(":8080", nil))
+}
+
+func handleEvent(job string, event Event) {
+	switch event.Type {
+	case "task.succeeded":
+		// Download event.Data.ResultURLs and store them for your job.
+		log.Println(job, event.Data.TaskID, event.Data.ResultURLs)
+	case "task.failed":
+		// Credits were refunded; event.Data.Error says why.
+		log.Println(job, event.Data.TaskID, event.Data.Error)
+	}
+	// Ignore any other type: new event types may be added.
+}
+```
+
+</CodeGroup>
+
+Install the library with `npm install standardwebhooks`, `pip install standardwebhooks`, or `go get github.com/standard-webhooks/standard-webhooks/libraries`. Each example keeps processed IDs in memory; store them in your database so they survive restarts and work across instances.
+
+<Accordion title="Verify without a library">
+  The signed content is `{webhook-id}.{webhook-timestamp}.{raw body}`. Remove the `whsec_` prefix from your secret and base64-decode the rest to get the HMAC key. Compute HMAC-SHA256 over the signed content and base64-encode it with the standard alphabet and `=` padding. `webhook-signature` holds one or more space-separated `v1,<signature>` entries; accept the request if any of them matches, using a constant-time comparison.
+</Accordion>
+
+## Respond and retries
+
+Return any `2xx` status within 15 seconds. Respond first and download the media afterwards: large videos can take longer than the timeout, and when copying a file to `cdn.wizzx.ai` fails, `result_urls` holds the original provider URL, which can expire within hours. The response body is ignored.
+
+Anything else is retried with the same `webhook-id` and body, and a new `webhook-timestamp` and signature on each attempt:
+
+| Attempt | Wait before it |
+| --- | --- |
+| 1 | Sent when the task is settled |
+| 2 | 30 seconds |
+| 3 | 2 minutes |
+| 4 | 10 minutes |
+| 5 | 1 hour |
+| 6 | 3 hours |
+| 7 | 6 hours |
+| 8 | 12 hours |
+| 9 | 24 hours |
+| 10 | 24 hours |
+
+Each wait varies by ±20%, so the 10 attempts span about 70 hours.
+
+- **`410 Gone`** stops delivery of that event at once.
+- **`429` or `503` with `Retry-After`** (seconds or an HTTP date) makes the next attempt wait at least that long, up to 1 hour; it never shortens the schedule. After a `429`, the next attempt comes at least 60 seconds later.
+- **Redirects (`3xx`)** are not followed and count as failures. Update `callback_url` instead.
+- **Timeouts, connection errors, and other statuses** are retried on the schedule above.
+- A host that resolves to a private, loopback, or cloud metadata address is not retried.
+- After 5 failures in a row to the same URL, deliveries to it pause for 30 seconds, growing to at most 5 minutes while it keeps failing. Paused deliveries do not use up attempts, so the schedule can run a little past 70 hours.
+
+If all 10 attempts fail, the task result is still available from the [task status endpoint](/api-reference/endpoint/task-status). After you fix your endpoint, email [support@wizzx.ai](mailto:support@wizzx.ai) with the task IDs to have the events sent again. A resent event keeps its `webhook-id`, so a receiver that already processed it skips it.
+
+## Rotate the signing secret
+
+Click **Rotate** on the **Webhook signing secret** card in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). For the next 24 hours every webhook carries two signatures, one per secret, so your endpoint keeps verifying while you deploy the new secret. The libraries accept a request when any signature matches. The new secret can take up to a minute to reach every Wizzx server, so a few webhooks right after you rotate carry only the old signature: keep accepting the old secret until you have deployed the new one.
+
+If the secret leaked, turn on **Revoke the old secret now** when you rotate. The old secret stops signing within a minute.
+
+## Compatibility
+
+- Ignore event types you do not recognize. New types may be added.
+- Fields in `data` may be added but are never removed or renamed. Do not fail on unknown fields.
+- `webhook-id` identifies one event, not one task. Today each task has exactly one event.
+- Wizzx does not publish a fixed list of source IP addresses. Authenticate requests by their signature, not by IP allowlists.

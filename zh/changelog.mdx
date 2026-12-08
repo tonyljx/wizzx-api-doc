@@ -4,6 +4,18 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月8日">
+
+### Webhook 回调：任务结果主动推送到你的服务器
+
+- 在任意提交请求（`POST /api/v1/task/submit/{model_key}` 或 `POST /api/v1/music/{action}`）里加上 `callback_url`。任务成功或失败、积分结算完成后，Wizzx 会向这个地址发送一个 `task.succeeded` 或 `task.failed` 事件。详见 [Webhook 回调](/zh/api-reference/webhooks)。
+- 事件按 [Standard Webhooks](https://www.standardwebhooks.com/) 规范，用账号的签名密钥签名，密钥在 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys)查看和轮换。投递失败会重试，最多 10 次、约 70 小时。回调不收费。
+- 任务状态响应新增 `model_key`。回调里的 `data` 与之完全相同。
+- `kling-ai` 不再把 `callback_url` 转给上游。以前传过这个字段的，现在会收到上面说的 Wizzx 事件；`http://` 地址或 1024 以下的端口会返回 400。
+- `callback_url` 不合法时返回 400 `invalid_parameter_value`。OpenAPI `v1.5.0` 在每个提交接口上描述了该字段和回调事件（callbacks）。
+
+</Update>
+
 <Update label="2026年12月7日">
 
 ### MiniMax H3：新增 480p 与 1080p、最长 30 秒、参考图与参考音频、优先通道，并降价

@@ -8,17 +8,4 @@ openapi: "POST /api/v1/task/submit/grok-imagine-video-1.5"
 
 `prompt` 必填。文生视频不传图片参数；首尾帧控制传 `first_frame_image`（可选 `last_frame_image`）；参考图生视频传 1–7 个公网 HTTP(S) `image_urls`（`first_frame_image`/`last_frame_image` 与 `image_urls` 互斥）。`resolution` 支持 `480p`、`720p`（默认）或 `1080p`（`1080p` 仅支持纯文生视频或单独传 `first_frame_image`），`duration` 为 6–15 秒（默认 6）。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/grok-imagine-video-1.5 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "黄金时刻，海浪拍打灯塔",
-    "aspect_ratio": "16:9",
-    "resolution": "1080p",
-    "duration": 6
-  }'
-```
-
 网关按秒计费：480p = 20、720p = 37、1080p = 68 积分/秒，输入图片不另收费。具体积分以 `/pricing` 为准。

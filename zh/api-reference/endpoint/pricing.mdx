@@ -8,11 +8,6 @@ openapi: "GET /pricing"
 
 该接口无需鉴权并内置浏览器 CORS 支持。构造付费请求前，应以返回的 `model_key`、可用性和 `tiers` 作为当前事实依据。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  "https://api.wizzx.ai/pricing?locale=zh"
-```
-
 默认返回英文计费说明（`note`）；传入 `?locale=zh` 时返回简体中文计费说明。
 
 Hidden 兼容模型不会出现在结果中。对于结果中不存在的模型，智能体不得自动选择并创建新任务。

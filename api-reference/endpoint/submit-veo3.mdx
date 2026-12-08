@@ -8,21 +8,6 @@ openapi: "POST /api/v1/task/submit/veo3"
 
 `prompt` and `type` are required. Use `text-to-video` without images, `image-to-video` with one or two frame images, or `reference-to-video` with one to three reference images.
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/veo3 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "A dog running through a neon city at night",
-    "type": "text-to-video",
-    "duration": 6,
-    "resolution": "720p",
-    "model": "veo3_lite",
-    "aspect_ratio": "16:9"
-  }'
-```
-
 <Note>
   Public variants are `veo3_fast`, `veo3_lite`, and `veo3_quality`; resolution is `720p`, `1080p`, or `4k`. Variant and resolution select a fixed per-video charge, so duration does not change the price. Fast and Lite accept `4`, `6`, or `8` seconds; Quality accepts `6` or `8` and does not support reference-to-video. Reference-to-video requires 8 seconds. Save `data.task_id` and poll `/api/v1/task/status`.
 </Note>

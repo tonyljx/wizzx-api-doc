@@ -32,7 +32,9 @@ Continue polling the same Task ID for non-terminal states. Do not automatically 
 
 ## Response
 
-A successful task lists its media in `result_urls`. The field is unchanged for every model.
+A successful task lists its media in `result_urls`. The field is unchanged for every model. `model_key` is the model the task was submitted with.
+
+If you submitted the task with `callback_url`, the same `data` object is sent to that URL as a signed [webhook](/api-reference/webhooks) when the task finishes.
 
 ```json
 {
@@ -40,6 +42,7 @@ A successful task lists its media in `result_urls`. The field is unchanged for e
   "message": "success",
   "data": {
     "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "model_key": "gpt-image-2",
     "status": "SUCCEEDED",
     "result_urls": ["https://cdn.wizzx.ai/images/2026/10/15/result.png"],
     "error": "",
@@ -59,6 +62,7 @@ Finished [music tasks](/api-reference/endpoint/submit-music) also return a struc
   "message": "success",
   "data": {
     "task_id": "6f0c1c52-2a4b-4d53-9a5e-3c0f2f7d9e11",
+    "model_key": "suno",
     "status": "SUCCEEDED",
     "result_urls": [
       "https://cdn.wizzx.ai/audio/2026/10/15/track-1.mp3",

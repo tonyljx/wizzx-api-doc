@@ -8,20 +8,6 @@ openapi: "POST /api/v1/task/submit/kling-ai"
 
 `prompt`, `type`, `quality_mode`, and `duration` are required. `image-to-video` requires exactly one URL in `image_urls`; `text-to-video` must omit it.
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-ai \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "The main character walks through a forest",
-    "type": "text-to-video",
-    "quality_mode": "pro",
-    "duration": 5,
-    "model_name": "kling-v2-1-master"
-  }'
-```
-
 <Note>
   `kling-v2-1-master` is the valid Master key; `kling-v2-master` is not accepted. `aspect_ratio` and `sound` apply only to `kling-v2-6`. For image-to-video, `image_tail`, masks, and `camera_control` are mutually exclusive.
 </Note>

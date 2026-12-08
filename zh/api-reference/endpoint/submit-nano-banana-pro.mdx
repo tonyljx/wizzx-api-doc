@@ -1,5 +1,5 @@
 ---
-title: "Submit Nano Banana Pro task"
+title: "提交 Nano Banana Pro 任务"
 description: "POST Nano Banana Pro 文生图/图生图任务"
 openapi: "POST /api/v1/task/submit/nano-banana-pro"
 ---
@@ -10,22 +10,6 @@ openapi: "POST /api/v1/task/submit/nano-banana-pro"
 - 必填 `prompt`；可选 `image_urls`（最多 8 张，30MB/张）、`aspect_ratio`、`resolution`、`output_format`。
 - 异步返回 `task_id` 与扣费 `credits_deducted`，使用 `/api/v1/task/status` 轮询结果。
 - **Breaking**：`image_input` 已废弃，请改用 `image_urls` 数组字段。
-
-```bash
-curl -X POST https://api.wizzx.ai/api/v1/task/submit/nano-banana-pro \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A beautiful sunset over the ocean",
-    "image_urls": [
-      "https://example.com/reference1.jpg",
-      "https://example.com/reference2.jpg"
-    ],
-    "aspect_ratio": "16:9",
-    "resolution": "2K",
-    "output_format": "png"
-  }'
-```
 
 <Note>
   宽高比默认 `1:1`，运行时分辨率默认 `1K`，输出格式默认 `png`。输出格式接受 `png`、`jpg`、`jpeg`。当前积分档位为 1K=`108`、2K=`108`、4K=`144`；每次提交前都应重新读取 `/pricing`。

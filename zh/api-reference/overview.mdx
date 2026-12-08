@@ -27,6 +27,7 @@ curl --fail-with-body --silent --show-error \
   </Step>
   <Step title="轮询状态">
     调用 `GET /api/v1/task/{task_id}`，直到 `data.status` 变为 `SUCCEEDED` 或 `FAILED`。任务进行中时，状态为 `PENDING`、`QUEUED`、`PROCESSING` 或 `REVIEW_REQUIRED`。
+    不想轮询的话，在提交请求里加上 `callback_url`，Wizzx 会把结果作为签名的 [Webhook 回调](/zh/api-reference/webhooks)发送到这个地址。
   </Step>
   <Step title="获取结果">
     从 `data.result_urls` 读取生成文件（Suno 还会返回 `data.result`）。任务失败时，预扣的积分会自动退回。
@@ -163,8 +164,13 @@ Suno 通过 `POST /api/v1/music/{action}` 创作、续写、编辑、分轨、�
   </Card>
 </CardGroup>
 
-## 机器可读的接口描述
+## 服务发现与机器可读描述
 
-- [OpenAPI 3.1 规范](https://docs.wizzx.ai/api-reference/openapi.json)：用于生成 SDK、做请求校验或接入智能体工具。
-- [`llms.txt`](https://docs.wizzx.ai/llms.txt)：本文档站的精简索引，方便编码智能体读取。
-- [使用 AI 智能体生成媒体](/zh/ai-tools/media-generation-agents)：适用于 Claude Code、Codex 等可执行命令的智能体的调用约定。
+| 入口 | 用途 |
+| --- | --- |
+| [`GET https://api.wizzx.ai/pricing?locale=zh`](/zh/api-reference/endpoint/pricing) | 实时公开模型目录、计费单位、档位积分与中文计费说明。 |
+| `GET https://api.wizzx.ai/v1/models` | 公开模型列表发现接口（`data.object: "list"`、`data.models`），附带 Wizzx 定价元数据。 |
+| `GET https://api.wizzx.ai/pricing/metrics` | 过去 24 小时已结算任务的真实成功率与平均耗时指标。 |
+| [`https://docs.wizzx.ai/api-reference/openapi.json`](https://docs.wizzx.ai/api-reference/openapi.json) | 完整 OpenAPI 3.0 机器可读规范，适用于代码生成与参数校验。 |
+| [`https://docs.wizzx.ai/llms.txt`](https://docs.wizzx.ai/llms.txt) 与 [`https://wizzx.ai/llms.txt`](https://wizzx.ai/llms.txt) | 面向 Claude Code、Codex、Cursor 等智能体的精简索引。 |
+| [使用 AI 智能体生成媒体](/zh/ai-tools/media-generation-agents) | 适用于 Claude Code、Codex 等可执行命令的智能体的调用约定。 |

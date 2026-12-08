@@ -1,11 +1,38 @@
 # Changelog
 
+## 2026-12-08 (v1.5.0, platform webhooks)
+
+Publish only after gin-ai-api turns webhooks on for everyone (gin-ai-api `docs/task-webhooks.md` §8 step 5). Before that the gateway ignores `callback_url`.
+
+### Added
+
+- **Webhooks guide** (`api-reference/webhooks.mdx`, `zh/api-reference/webhooks.mdx`, in the API guide group after the overview): `callback_url` rules and the 400 it returns, the request headers and event body, signature verification with the official `standardwebhooks` libraries (Node.js / Express, Python / Flask, Go; each tested against requests signed by gin-ai-api `pkg/webhooksig`: valid, duplicate, tampered body, 10-minute-old timestamp, wrong secret, two signatures during rotation, unknown event type), verification without a library, the retry schedule, `410` / `Retry-After` / redirect handling, redelivery through support, secret rotation, and compatibility rules.
+- OpenAPI `v1.5.0`: `CallbackURL` on the request schema of every submit operation and of `POST /api/v1/music/{action}` (added by the generator, not per model), `TaskWebhookEvent`, `components.callbacks.TaskResult` referenced from every submit operation (Mintlify renders it as a collapsible callbacks section), and the `CallbackUrlInvalid` / `CallbackUrlNotAccepted` 400 examples. `scripts/check-openapi-contract.mjs` fails if a submit operation lacks any of them.
+- `callback_url_not_accepted` in the error codes pages.
+
+### Changed
+
+- `TaskStatusData` requires `model_key` (gin-ai-api #27 adds it to `GET /api/v1/task/{task_id}` and `POST /api/v1/task/status`); task status examples show it.
+- API overview: the poll step points to webhooks.
+
 ## 2026-12-08 (v1.4.3)
 
 ### Removed
 
 - **Kling AI `callback_url`** (model pages EN/ZH and the OpenAPI `KlingSubmitRequest`). The gateway used to pass it to the upstream supplier, which then called the customer directly in the supplier's own format. gin-ai-api now drops the field (tonyljx/gin-ai-api#24), and Wizzx has no platform callback: poll `GET /api/v1/task/{task_id}` instead.
 - **Flux Kontext `webhook_url` / `webhook_secret`** (hidden legacy model and endpoint pages EN/ZH, OpenAPI `FluxKontextSubmitRequest`). The backend never forwarded them for Max and never read them for Pro; they are now removed there as well.
+
+## 2026-12-08 (docs layout)
+
+No page URL and no OpenAPI operation changed.
+
+### Changed
+
+- **Home page** (`index.mdx`, `zh/index.mdx`) is now an Overview in the style of the MiniMax developer docs: two sentences on what Wizzx AI is, three entry cards (Quickstart, API overview, Pricing), and one table per modality listing every model guide with its maker and a one-line description. It replaces the "Why Wizzx AI?" cards and the per-model card grid. `scripts/check-openapi-contract.mjs` now fails if the directory misses a model guide from `docs.json` or links one that is not there.
+- **Guides sidebar**: the groups are Getting started, Model guides and Agent integrations. Video, Image and Audio Generation are collapsible groups inside Model guides, so the sidebar no longer lists 26 maker groups at once. Modality groups in both tabs carry `video`, `image` and `music` icons.
+- **Quickstart** (`introduction.mdx`, formerly "API Overview & Quickstart") now covers only the first task: before you start, authentication, submit, poll, next steps. The task lifecycle it repeated is in the API overview, and its discovery table moved to the API overview's "Discovery and machine-readable references" section.
+- **Endpoint pages**: the 144 pages in the API reference navigation no longer repeat a curl request in the body. The request panel already generates it from the OpenAPI examples, so the parameters now start right below the endpoint bar.
+- **Chinese site**: the banner and navbar are now in Chinese and point at the `wizzx.ai/zh/...` pages, through `banner` and `navbar` on the `zh` entry of `navigation.languages`.
 
 ## 2026-12-08 (v1.4.2)
 

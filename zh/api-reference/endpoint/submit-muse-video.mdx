@@ -8,16 +8,4 @@ openapi: "POST /api/v1/task/submit/muse-video"
 
 `prompt` 必填（1–5,000 个字符）。可选传 1–9 个公网 HTTP(S) `image_urls`、设置 `aspect_ratio`，并在 2–10 秒中选择 `duration`（默认 5）。输出固定为 720p 有声视频。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/muse-video \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "阳光透过随风摇曳的竹林叶片",
-    "aspect_ratio": "16:9",
-    "duration": 5
-  }'
-```
-
 网关按 720p（含音频）每秒 5 积分计费。具体积分以 `/pricing` 为准。

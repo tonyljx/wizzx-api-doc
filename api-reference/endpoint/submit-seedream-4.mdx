@@ -11,22 +11,6 @@ openapi: "POST /api/v1/task/submit/seedream-4"
 - **Breaking:** `size` deprecated; use `resolution` and `aspect_ratio`.
 - Returns `task_id`, `credits_deducted`; poll `/api/v1/task/status`.
 
-```bash
-curl -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-4 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A futuristic city at night with neon lights",
-    "image_urls": [
-      "https://example.com/reference1.jpg"
-    ],
-    "aspect_ratio": "16:9",
-    "resolution": "2K",
-    "batch_size": 1,
-    "watermark": false
-  }'
-```
-
 <Note>
   Seedream 4.0 reserves 30 credits per requested output image. Resolution and input image count do not add credits. `image_urls` supports up to 14 items, and `input count + batch_size` must be at most 15. Read `/pricing` before submission for the current tier.
 </Note>

@@ -8,19 +8,6 @@ openapi: "POST /api/v1/task/submit/seedance-pro-fast"
 
 `prompt` and `type` are required. `image-to-video` requires exactly one public HTTP(S) URL in `image_urls`; `text-to-video` must omit `image_urls`.
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-pro-fast \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "A cat playing piano in a cozy living room",
-    "type": "text-to-video",
-    "duration": 5,
-    "aspect_ratio": "16:9"
-  }'
-```
-
 <Warning>
   Omit `resolution` to use the current 480p default. Because of a known shared gateway binding limitation, explicitly sending `480p` is currently rejected; explicit values may be `720p` or `1080p`. Fixed 24fps is used and `fps` is not part of the public Schema.
 </Warning>

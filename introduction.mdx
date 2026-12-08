@@ -1,15 +1,11 @@
 ---
-title: "API Overview & Quickstart"
-description: "Authenticate once and run asynchronous image, video, and music tasks on https://api.wizzx.ai"
+title: "Quickstart"
+description: "Get an API key, submit your first generation task, and fetch the result"
 ---
 
-## Architecture overview
+## Before you start
 
-Every public model on Wizzx shares one production gateway (`https://api.wizzx.ai`), one API key, and one asynchronous task lifecycle:
-
-1. **Discover** public models and live credit tiers via [`GET /pricing`](/api-reference/endpoint/pricing) or `GET /v1/models` (no authentication required).
-2. **Submit** a generation job to `POST /api/v1/task/submit/{model_key}` (or [`POST /api/v1/music/{action}`](/api-reference/endpoint/submit-music) for Suno) with an optional `Idempotency-Key` header.
-3. **Poll** `GET /api/v1/task/{task_id}` (or [`POST /api/v1/task/status`](/api-reference/endpoint/task-status)) until `status` reaches `SUCCEEDED` or `FAILED`.
+Every model runs as an asynchronous task on `https://api.wizzx.ai`: you submit a request, get a `task_id`, and poll it until the result is ready. The [API overview](/api-reference/overview) covers the full task lifecycle; this page walks through one image task.
 
 <Note>
   New accounts receive **200 free credits ($0.20 USD)** after sign-in (`1,000 credits = 1.00 USD`). Generate or rotate your key anytime in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys).
@@ -68,17 +64,15 @@ curl --fail-with-body --silent --show-error \
 
 When `data.status` reaches `SUCCEEDED`, read your generated asset URLs from `data.result_urls` (and `data.result` for Suno music actions). If a task fails upstream, reserved credits are automatically refunded and `data.credits_deducted` reports `0`.
 
-## Discovery & AI agent entrypoints
-
-| Entrypoint | Purpose |
-| --- | --- |
-| [`GET https://api.wizzx.ai/pricing`](/api-reference/endpoint/pricing) | Live public model catalog, billing units, and credit tiers (`?locale=zh` for Simplified Chinese notes). |
-| `GET https://api.wizzx.ai/v1/models` | Public model list discovery endpoint (`data.object: "list"`, `data.models`) with embedded Wizzx pricing metadata. |
-| `GET https://api.wizzx.ai/pricing/metrics` | Rolling 24-hour settled success rate and average latency per public model. |
-| [`https://docs.wizzx.ai/api-reference/openapi.json`](https://docs.wizzx.ai/api-reference/openapi.json) | Complete OpenAPI 3.1 specification for SDKs, validators, and agent tools. |
-| [`https://docs.wizzx.ai/llms.txt`](https://docs.wizzx.ai/llms.txt) & [`https://wizzx.ai/llms.txt`](https://wizzx.ai/llms.txt) | Compact Markdown indexes for Claude Code, Codex, Cursor, and MCP agents. |
+## Next steps
 
 <CardGroup cols={2}>
+  <Card title="Browse models" icon="layer-group" href="/">
+    Every video, image, and audio model, with a link to its guide.
+  </Card>
+  <Card title="API overview" icon="code" href="/api-reference/overview">
+    The task lifecycle, rate limits, errors, and every `model_key`.
+  </Card>
   <Card title="Generate Media with AI Agents" icon="wand-magic-sparkles" href="/ai-tools/media-generation-agents">
     Copy a deterministic execution contract for Claude Code, Codex, or custom agent skills.
   </Card>

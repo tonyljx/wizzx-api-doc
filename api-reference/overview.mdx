@@ -27,6 +27,7 @@ Every image, video, and music model is asynchronous and uses the same calls. Swi
   </Step>
   <Step title="Poll">
     Call `GET /api/v1/task/{task_id}` until `data.status` is `SUCCEEDED` or `FAILED`. While the task runs, the status is `PENDING`, `QUEUED`, `PROCESSING`, or `REVIEW_REQUIRED`.
+    To skip polling, add `callback_url` to the submit request: Wizzx then sends the result to that URL as a signed [webhook](/api-reference/webhooks).
   </Step>
   <Step title="Collect the output">
     Read the generated files from `data.result_urls` (Suno also returns `data.result`). If a task fails, its reserved credits are refunded automatically.
@@ -163,8 +164,13 @@ Every error uses the same OpenAI-compatible body. Branch on `error.code`, and in
   </Card>
 </CardGroup>
 
-## Machine-readable references
+## Discovery and machine-readable references
 
-- [OpenAPI 3.1 specification](https://docs.wizzx.ai/api-reference/openapi.json) for SDK generators, validators, and agent tools.
-- [`llms.txt`](https://docs.wizzx.ai/llms.txt): a compact index of these docs for coding agents.
-- [Generate media with AI agents](/ai-tools/media-generation-agents): a ready-made execution contract for Claude Code, Codex, and other shell-capable agents.
+| Entrypoint | Purpose |
+| --- | --- |
+| [`GET https://api.wizzx.ai/pricing`](/api-reference/endpoint/pricing) | Live public model catalog, billing units, and credit tiers (`?locale=zh` for Simplified Chinese notes). |
+| `GET https://api.wizzx.ai/v1/models` | Public model list discovery endpoint (`data.object: "list"`, `data.models`) with embedded Wizzx pricing metadata. |
+| `GET https://api.wizzx.ai/pricing/metrics` | Rolling 24-hour settled success rate and average latency per public model. |
+| [`https://docs.wizzx.ai/api-reference/openapi.json`](https://docs.wizzx.ai/api-reference/openapi.json) | Complete OpenAPI 3.0 specification for SDKs, validators, and agent tools. |
+| [`https://docs.wizzx.ai/llms.txt`](https://docs.wizzx.ai/llms.txt) & [`https://wizzx.ai/llms.txt`](https://wizzx.ai/llms.txt) | Compact Markdown indexes for Claude Code, Codex, Cursor, and MCP agents. |
+| [Generate media with AI agents](/ai-tools/media-generation-agents) | A ready-made execution contract for Claude Code, Codex, and other shell-capable agents. |

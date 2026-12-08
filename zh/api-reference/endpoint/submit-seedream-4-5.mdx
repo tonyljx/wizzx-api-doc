@@ -1,5 +1,5 @@
 ---
-title: "Submit Seedream 4.5 task"
+title: "提交 Seedream 4.5 任务"
 description: "POST Seedream 4.5 高质量文生图/多图融合任务"
 openapi: "POST /api/v1/task/submit/seedream-4.5"
 ---
@@ -10,19 +10,6 @@ openapi: "POST /api/v1/task/submit/seedream-4.5"
 - 必填 `prompt`；可选 `image_urls`（最多 14 张）、`aspect_ratio`、`resolution` (`1K`/`2K`/`4K`)、`batch_size` (1-15，总图数≤15)、`seed`、`watermark`。
 - **Breaking**：`size` 已废弃，请使用 `resolution`，并可添加 `aspect_ratio` 控制画幅。
 - 异步返回 `task_id`、`credits_deducted`，用 `/api/v1/task/status` 轮询。
-
-```bash
-curl -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-4.5 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A serene mountain landscape",
-    "aspect_ratio": "21:9",
-    "resolution": "4K",
-    "batch_size": 1,
-    "watermark": false
-  }'
-```
 
 <Note>
   Seedream 4.5 按请求输出图片数预留积分，每张 40 积分；分辨率和输入图数量不额外收费。`image_urls` 最多 14 张，且 `输入图数量 + batch_size <= 15`。提交前应重新读取 `/pricing`。

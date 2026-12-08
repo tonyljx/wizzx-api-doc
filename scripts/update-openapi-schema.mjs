@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.4.3",
+  version: "1.5.0",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -109,6 +109,7 @@ api.info = {
     "Model keys are placed in the submit URL. Submit returns a Wizzx task_id; " +
     "poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. " +
     "Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. " +
+    "Add callback_url to a submit request to receive the signed task result as a webhook (Standard Webhooks) once the task finishes; see the Webhooks guide. " +
     "Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
 };
 api.servers = [
@@ -250,9 +251,22 @@ Object.assign(api.components.schemas, {
   },
   TaskStatusData: {
     type: "object",
-    required: ["task_id", "status", "result_urls", "error", "credits_deducted"],
+    required: [
+      "task_id",
+      "model_key",
+      "status",
+      "result_urls",
+      "error",
+      "credits_deducted",
+    ],
+    description:
+      "Task state. A webhook event carries exactly this object as its data.",
     properties: {
       task_id: { type: "string", format: "uuid" },
+      model_key: {
+        type: "string",
+        description: "model_key the task was submitted with.",
+      },
       status: {
         type: "string",
         enum: [
@@ -2968,6 +2982,26 @@ const errorExamples = {
       "Could not parse JSON body. Ensure your request body is valid JSON.",
     ),
   ),
+  callbackUrlInvalid: shared(
+    "CallbackUrlInvalid",
+    errorExample(
+      "Invalid callback_url",
+      "invalid_request_error",
+      "invalid_parameter_value",
+      "Invalid value for 'callback_url': must use https. Check the API documentation for valid values.",
+      "callback_url",
+    ),
+  ),
+  callbackUrlNotAccepted: shared(
+    "CallbackUrlNotAccepted",
+    errorExample(
+      "Webhooks temporarily not accepted",
+      "invalid_request_error",
+      "callback_url_not_accepted",
+      "callback_url is temporarily not accepted. Submit without it and poll GET /api/v1/task/{task_id}.",
+      "callback_url",
+    ),
+  ),
   contentPolicy: shared(
     "ContentPolicyViolation",
     errorExample(
@@ -3114,6 +3148,138 @@ api.components.examples = Object.fromEntries(
   [...sharedExampleNames].map(([example, name]) => [name, example]),
 );
 
+// Platform task webhooks (gin-ai-api docs/task-webhooks.md). callback_url is a
+// top-level field of every submit and music request; the event body is the
+// task status data, signed with Standard Webhooks. Shared pieces live in
+// components and are referenced from each operation to keep openapi.json small.
+api.components.schemas.CallbackURL = {
+  type: "string",
+  maxLength: 2048,
+  pattern: "^(https://\\S+)?$",
+  nullable: true,
+  description:
+    "Optional. HTTPS URL that receives one signed task.succeeded or task.failed event after the task finishes and its credits are settled. Port 443 or 1024-65535; no user:password, localhost or private IP address. null or an empty string means no webhook. Put your own ID in the query string to match the event to your job. See the Webhooks guide.",
+};
+api.components.schemas.TaskWebhookEvent = {
+  type: "object",
+  required: ["id", "type", "timestamp", "data"],
+  description:
+    "Body of a task webhook. Verify the signature over the raw body before parsing it.",
+  properties: {
+    id: {
+      type: "string",
+      description:
+        "Event ID, equal to the webhook-id header. Deduplicate on it: delivery is at least once.",
+    },
+    type: {
+      type: "string",
+      enum: ["task.succeeded", "task.failed"],
+      description:
+        "Event type. Ignore types you do not recognize; new types may be added.",
+    },
+    timestamp: {
+      type: "string",
+      format: "date-time",
+      description:
+        "When the task finished. Unlike the webhook-timestamp header, it stays the same on every retry.",
+    },
+    data: ref("TaskStatusData"),
+  },
+};
+const webhookEventExample = (summary, type, data) => ({
+  summary,
+  value: {
+    id: "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+    type,
+    timestamp: "2026-12-08T10:00:00.000Z",
+    data: {
+      task_id: "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+      model_key: "nano-banana-2",
+      ...data,
+    },
+  },
+});
+api.components.examples.TaskSucceededWebhook = webhookEventExample(
+  "Task succeeded",
+  "task.succeeded",
+  {
+    status: "SUCCEEDED",
+    result_urls: ["https://cdn.wizzx.ai/images/2026/12/08/result.png"],
+    error: "",
+    credits_deducted: 48,
+  },
+);
+api.components.examples.TaskFailedWebhook = webhookEventExample(
+  "Task failed",
+  "task.failed",
+  {
+    status: "FAILED",
+    result_urls: null,
+    error: "Generation failed. Please try again later.",
+    credits_deducted: 0,
+  },
+);
+const webhookHeader = (name, description, example) => ({
+  name,
+  in: "header",
+  required: true,
+  description,
+  schema: { type: "string" },
+  example,
+});
+api.components.callbacks = {
+  TaskResult: {
+    "{$request.body#/callback_url}": {
+      post: {
+        summary: "Task result webhook",
+        description:
+          "Sent once the task is SUCCEEDED or FAILED and its credits are settled. Signed with Standard Webhooks using your account signing secret: verify the raw body, reject timestamps more than 5 minutes old, and deduplicate on webhook-id. Return 2xx within 15 seconds; other responses are retried up to 10 attempts over about 70 hours.",
+        parameters: [
+          webhookHeader(
+            "webhook-id",
+            "Event ID, also in the body as id. The same on every retry.",
+            "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+          ),
+          webhookHeader(
+            "webhook-timestamp",
+            "Unix seconds when this attempt was sent. New on every retry.",
+            "1796724000",
+          ),
+          webhookHeader(
+            "webhook-signature",
+            "Space-separated v1,<base64 HMAC-SHA256> signatures of {webhook-id}.{webhook-timestamp}.{raw body}. Holds two signatures for 24 hours after a secret rotation.",
+            "v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=",
+          ),
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: ref("TaskWebhookEvent"),
+              examples: {
+                succeeded: { $ref: "#/components/examples/TaskSucceededWebhook" },
+                failed: { $ref: "#/components/examples/TaskFailedWebhook" },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description:
+              "Any 2xx status within 15 seconds acknowledges the event. Other statuses, timeouts, connection errors and redirects are retried.",
+          },
+          410: {
+            description: "Gone: stop delivering this event. It is not retried.",
+          },
+        },
+      },
+    },
+  },
+};
+const taskWebhookCallbacks = {
+  taskResult: { $ref: "#/components/callbacks/TaskResult" },
+};
+
 const errorResponse = (description, examples = []) => ({
   description,
   content: {
@@ -3163,8 +3329,13 @@ const submitResponsesFor = (modelKey, validationExample) => ({
     content: jsonContent(ref("TaskSubmitResponse")),
   },
   400: errorResponse(
-    "Malformed JSON, binding validation error, or prompt rejected by content policy",
-    [errorExamples.invalidJson, errorExamples.contentPolicy],
+    "Malformed JSON, binding validation error, invalid callback_url, or prompt rejected by content policy",
+    [
+      errorExamples.invalidJson,
+      errorExamples.callbackUrlInvalid,
+      errorExamples.callbackUrlNotAccepted,
+      errorExamples.contentPolicy,
+    ],
   ),
   401: errorResponse("Missing, invalid, or revoked API key", [
     errorExamples.missingApiKey,
@@ -3218,7 +3389,7 @@ const submitOperation = ({
     operationId: operationIdForModel(modelKey),
     summary: `Submit ${title} task`,
     description:
-      "Creates one asynchronous paid task. Save data.task_id and poll GET /api/v1/task/{task_id} or POST /api/v1/task/status. Include Idempotency-Key to safely deduplicate retries.",
+      "Creates one asynchronous paid task. Save data.task_id and poll GET /api/v1/task/{task_id} or POST /api/v1/task/status, or add callback_url to receive the result as a signed webhook. Include Idempotency-Key to safely deduplicate retries.",
     tags: [tag],
     security: [{ bearerAuth: [] }],
     parameters: [idempotencyKeyParameter],
@@ -3236,6 +3407,7 @@ const submitOperation = ({
       },
     },
     responses: submitResponsesFor(modelKey, validationExample),
+    callbacks: taskWebhookCallbacks,
   },
 });
 
@@ -3290,6 +3462,7 @@ api.paths["/api/v1/music/{action}"] = {
         "Field not accepted by the action, mode or range violation, or unusable source task",
       ),
     },
+    callbacks: taskWebhookCallbacks,
   },
 };
 
@@ -3483,6 +3656,7 @@ for (const path of legacySubmitPaths) {
   operation.description =
     "Compatibility-only endpoint hidden from /pricing. Do not select it automatically for new integrations.";
   operation.responses = submitResponsesFor(modelKey);
+  operation.callbacks = taskWebhookCallbacks;
 }
 
 // wan-2-6 stays a hidden legacy model; since 2026-09-30 it only offers 720p.
@@ -3525,6 +3699,26 @@ const obsoleteSchemas = [
 ];
 for (const schemaName of obsoleteSchemas) {
   delete api.components.schemas[schemaName];
+}
+
+// callback_url is accepted by every submit and music request (the gateway
+// reads it before model binding), so it is added to each request schema here
+// instead of to the individual model definitions.
+for (const [path, pathItem] of Object.entries(api.paths)) {
+  if (
+    !path.startsWith("/api/v1/task/submit/") &&
+    path !== "/api/v1/music/{action}"
+  ) {
+    continue;
+  }
+  const schemaRef =
+    pathItem.post?.requestBody?.content?.["application/json"]?.schema?.$ref;
+  const schemaName = schemaRef?.split("/").at(-1);
+  const schema = schemaName && api.components.schemas[schemaName];
+  if (!schema?.properties) {
+    throw new Error(`Cannot add callback_url to the request schema of ${path}`);
+  }
+  schema.properties.callback_url = ref("CallbackURL");
 }
 
 await writeFile(openapiPath, `${JSON.stringify(api, null, 2)}\n`);

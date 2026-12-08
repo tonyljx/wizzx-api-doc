@@ -1,0 +1,330 @@
+---
+title: "Webhook 回调"
+description: "任务结束后，Wizzx 把结果按 Standard Webhooks 签名推送到你的 callback_url"
+---
+
+## 工作方式
+
+提交任务时加上 `callback_url`。任务变为 `SUCCEEDED` 或 `FAILED` 且积分结算完成后，Wizzx 向这个地址发送一次签名的 `POST` 请求，其中的 `data` 与[查询任务状态](/zh/api-reference/endpoint/task-status)接口返回的 `data` 完全相同。
+
+- 所有提交接口都支持：所有模型的 `POST /api/v1/task/submit/{model_key}`，以及所有 Suno 动作的 `POST /api/v1/music/{action}`。
+- 一个任务只产生一个事件：`task.succeeded` 或 `task.failed`。`REVIEW_REQUIRED` 不是最终状态，处理完之前不会发送事件。
+- 只有 API 请求会登记回调。在 Wizzx Playground 里提交的任务会忽略 `callback_url`。
+- 轮询照常可用。用回调省掉轮询循环，需要随时查看状态时再调用查询接口。
+- 回调不收费。
+
+## 开始之前
+
+- 一个公网可访问的 HTTPS 地址。本地开发时，用 Cloudflare Tunnel、ngrok 等隧道把服务暴露出去：`http://`、`localhost` 和内网 IP 都会被拒绝。
+- 签名密钥。打开 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys)，在「回调签名密钥」卡片上点击「查看」（还没有密钥时按钮是「生成并查看」）。每个账号一把密钥，第一次带 `callback_url` 提交任务时自动生成，也可以在这张卡片上直接生成。
+
+## 提交任务时传 callback_url
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST "https://api.wizzx.ai/api/v1/task/submit/nano-banana-2" \
+  -H "Authorization: Bearer $WIZZX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: job-8812" \
+  --data '{
+    "prompt": "Studio product shot of an anodized aluminum camera on warm slate, soft rim lighting",
+    "aspect_ratio": "16:9",
+    "resolution": "1K",
+    "callback_url": "https://example.com/hooks/wizzx?job=8812"
+  }'
+```
+
+提交响应不变。建议在查询参数里带上你自己的业务 ID，比如上面的 `job=8812`：回调可能比你保存提交响应里的 `task_id` 更早到达，用查询参数也能对上号。用同一个 `Idempotency-Key` 重放提交，返回的是同一个任务，回调也只登记一次。
+
+| 规则 | 说明 |
+| --- | --- |
+| 协议 | 只允许 `https://` |
+| 长度 | 最长 2,048 个字符 |
+| 主机 | 不能带 `user:password@`，不能是 `localhost`，不能是内网或回环 IP |
+| 端口 | 443 或 1024–65535 |
+| 空值 | `null` 或空字符串表示不需要回调 |
+
+不合法时返回 `400`，不会预扣积分：
+
+```json
+{
+  "error": {
+    "message": "Invalid value for 'callback_url': must use https. Check the API documentation for valid values.",
+    "type": "invalid_request_error",
+    "param": "callback_url",
+    "code": "invalid_parameter_value"
+  },
+  "request_id": "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c"
+}
+```
+
+## 回调请求
+
+```http
+POST /hooks/wizzx?job=8812 HTTP/1.1
+Host: example.com
+Content-Type: application/json
+User-Agent: Wizzx-Webhooks/1.0
+webhook-id: wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44
+webhook-timestamp: 1796724000
+webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
+```
+
+<CodeGroup>
+
+```json task.succeeded
+{
+  "id": "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+  "type": "task.succeeded",
+  "timestamp": "2026-12-08T10:00:00.000Z",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "model_key": "nano-banana-2",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/images/2026/12/08/result.png"],
+    "error": "",
+    "credits_deducted": 48
+  }
+}
+```
+
+```json task.failed
+{
+  "id": "wh_0f8c2d4e-6b1a-4c3e-9d57-2a1f0b9e7c44",
+  "type": "task.failed",
+  "timestamp": "2026-12-08T10:00:00.000Z",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "model_key": "nano-banana-2",
+    "status": "FAILED",
+    "result_urls": null,
+    "error": "Generation failed. Please try again later.",
+    "credits_deducted": 0
+  }
+}
+```
+
+</CodeGroup>
+
+| 字段 | 内容 |
+| --- | --- |
+| `id` | 事件 ID，与请求头 `webhook-id` 相同。按它去重 |
+| `type` | `task.succeeded` 或 `task.failed` |
+| `timestamp` | 任务结束的时间。每次重试都不变，这一点和请求头 `webhook-timestamp` 不同 |
+| `data` | 与 `GET /api/v1/task/{task_id}` 返回的 `data` 完全相同，包括 `model_key`，音乐任务还有 `result` |
+
+失败的任务，以及不产出媒体的音乐动作（如 `lyrics`、`bpm`），`result_urls` 为 `null`。失败任务预扣的积分会退回，`credits_deducted` 为 `0`。
+
+## 校验签名
+
+每个请求都按 [Standard Webhooks](https://www.standardwebhooks.com/) 规范签名。官方的 `standardwebhooks` 库可以直接完成校验：
+
+1. **用原始请求体校验。** 传入收到的原始字节。先解析 JSON 再重新序列化会改变字节，签名就对不上了。
+2. **拒绝过期的时间戳。** 库会拒绝 `webhook-timestamp` 与服务器时间相差超过 5 分钟的请求，防止重放。请保持服务器时间准确。
+3. **按 `webhook-id` 去重。** 投递语义是“至少一次”，同一个事件可能收到多次。
+
+<CodeGroup>
+
+```js Node.js (Express)
+import express from "express";
+import { Webhook } from "standardwebhooks";
+
+const app = express();
+const webhook = new Webhook(process.env.WIZZX_WEBHOOK_SECRET); // whsec_...
+const processed = new Set(); // Use your database in production.
+
+app.post(
+  "/hooks/wizzx",
+  express.raw({ type: "application/json" }), // keep the raw bytes
+  (req, res) => {
+    let event;
+    try {
+      // Checks the signature and rejects timestamps more than 5 minutes off.
+      event = webhook.verify(req.body, req.headers);
+    } catch {
+      return res.status(400).send("invalid signature");
+    }
+
+    res.sendStatus(204); // acknowledge first, then do the slow work
+
+    if (processed.has(event.id)) return; // a retry of an event you already have
+    processed.add(event.id);
+    setImmediate(() => handleEvent(req.query.job, event));
+  },
+);
+
+function handleEvent(job, event) {
+  if (event.type === "task.succeeded") {
+    // Download event.data.result_urls and store them for your job.
+    console.log(job, event.data.task_id, event.data.result_urls);
+  } else if (event.type === "task.failed") {
+    // Credits were refunded; event.data.error says why.
+    console.log(job, event.data.task_id, event.data.error);
+  }
+  // Ignore any other type: new event types may be added.
+}
+
+app.listen(process.env.PORT ?? 3000);
+```
+
+```python Python (Flask)
+import os
+import threading
+
+from flask import Flask, request
+from standardwebhooks.webhooks import Webhook, WebhookVerificationError
+
+app = Flask(__name__)
+webhook = Webhook(os.environ["WIZZX_WEBHOOK_SECRET"])  # whsec_...
+processed = set()  # Use your database in production.
+
+
+@app.post("/hooks/wizzx")
+def wizzx_webhook():
+    try:
+        # Verify the raw bytes; rejects timestamps more than 5 minutes off.
+        event = webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "invalid signature", 400
+
+    if event["id"] not in processed:  # skip retries of an event you already have
+        processed.add(event["id"])
+        job = request.args.get("job")
+        # Hand off to a worker so the response goes out right away.
+        threading.Thread(target=handle_event, args=(job, event)).start()
+    return "", 204
+
+
+def handle_event(job, event):
+    if event["type"] == "task.succeeded":
+        # Download event["data"]["result_urls"] and store them for your job.
+        print(job, event["data"]["task_id"], event["data"]["result_urls"], flush=True)
+    elif event["type"] == "task.failed":
+        # Credits were refunded; event["data"]["error"] says why.
+        print(job, event["data"]["task_id"], event["data"]["error"], flush=True)
+    # Ignore any other type: new event types may be added.
+```
+
+```go Go
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"sync"
+
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
+)
+
+type Event struct {
+	ID   string `json:"id"`
+	Type string `json:"type"`
+	Data struct {
+		TaskID     string   `json:"task_id"`
+		ModelKey   string   `json:"model_key"`
+		Status     string   `json:"status"`
+		ResultURLs []string `json:"result_urls"`
+		Error      string   `json:"error"`
+	} `json:"data"`
+}
+
+func main() {
+	wh, err := standardwebhooks.NewWebhook(os.Getenv("WIZZX_WEBHOOK_SECRET")) // whsec_...
+	if err != nil {
+		log.Fatal(err)
+	}
+	var processed sync.Map // Use your database in production.
+
+	http.HandleFunc("POST /hooks/wizzx", func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 10<<20))
+		if err != nil {
+			http.Error(w, "invalid body", http.StatusBadRequest)
+			return
+		}
+		// Verify the raw bytes; rejects timestamps more than 5 minutes off.
+		if err := wh.Verify(body, r.Header); err != nil {
+			http.Error(w, "invalid signature", http.StatusBadRequest)
+			return
+		}
+		var event Event
+		if err := json.Unmarshal(body, &event); err != nil {
+			http.Error(w, "invalid body", http.StatusBadRequest)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent) // acknowledge first, then do the slow work
+
+		if _, seen := processed.LoadOrStore(event.ID, true); seen {
+			return // a retry of an event you already have
+		}
+		go handleEvent(r.URL.Query().Get("job"), event)
+	})
+	log.Fatal(http.ListenAndServe(":8080", nil))
+}
+
+func handleEvent(job string, event Event) {
+	switch event.Type {
+	case "task.succeeded":
+		// Download event.Data.ResultURLs and store them for your job.
+		log.Println(job, event.Data.TaskID, event.Data.ResultURLs)
+	case "task.failed":
+		// Credits were refunded; event.Data.Error says why.
+		log.Println(job, event.Data.TaskID, event.Data.Error)
+	}
+	// Ignore any other type: new event types may be added.
+}
+```
+
+</CodeGroup>
+
+安装方式：`npm install standardwebhooks`、`pip install standardwebhooks` 或 `go get github.com/standard-webhooks/standard-webhooks/libraries`。示例把处理过的 ID 存在内存里，生产环境请存进数据库，这样重启后和多实例部署时都有效。
+
+<Accordion title="不用库自行校验">
+  签名内容是 `{webhook-id}.{webhook-timestamp}.{原始请求体}`。密钥去掉 `whsec_` 前缀后做 base64 解码，得到 HMAC 密钥。对签名内容计算 HMAC-SHA256，再用标准字符集、带 `=` 填充的 base64 编码。`webhook-signature` 里有一个或多个用空格分隔的 `v1,<签名>`，任意一个匹配即通过，比较时要用常量时间比较。
+</Accordion>
+
+## 响应与重试
+
+15 秒内返回任意 `2xx` 状态码即可。先响应，再下载媒体：大视频下载可能超过这个时限；另外，文件复制到 `cdn.wizzx.ai` 失败时，`result_urls` 会是模型服务的原始链接，这类链接可能几小时内就过期。响应体会被忽略。
+
+其他情况都会重试。每次重试的 `webhook-id` 和请求体不变，`webhook-timestamp` 和签名重新生成：
+
+| 第几次 | 距上一次的等待 |
+| --- | --- |
+| 1 | 任务结算后立即发送 |
+| 2 | 30 秒 |
+| 3 | 2 分钟 |
+| 4 | 10 分钟 |
+| 5 | 1 小时 |
+| 6 | 3 小时 |
+| 7 | 6 小时 |
+| 8 | 12 小时 |
+| 9 | 24 小时 |
+| 10 | 24 小时 |
+
+每次等待有 ±20% 的随机浮动，10 次尝试总共覆盖约 70 小时。
+
+- **`410 Gone`**：立即停止投递这个事件。
+- **带 `Retry-After` 的 `429` 或 `503`**（秒数或 HTTP 日期）：可以把下一次等待延长到最多 1 小时，但不会缩短原计划。`429` 之后的下一次至少间隔 60 秒。
+- **重定向（`3xx`）**：不跟随，按失败处理。请直接修改 `callback_url`。
+- **超时、连接错误和其他状态码**：按上表重试。
+- 域名解析到内网、回环或云元数据地址时不重试。
+- 同一个地址连续失败 5 次后，暂停向它投递 30 秒，持续失败时最长暂停 5 分钟。暂停期间不消耗尝试次数，所以整个重试过程可能略超过 70 小时。
+
+10 次都失败后，仍然可以通过[查询任务状态](/zh/api-reference/endpoint/task-status)拿到结果。修好接收端后，把任务 ID 发到 [support@wizzx.ai](mailto:support@wizzx.ai)，我们可以重新发送。重新发送的事件 `webhook-id` 不变，已经处理过的接收端会自动跳过。
+
+## 轮换签名密钥
+
+在 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys) 的「回调签名密钥」卡片上点击「轮换」。之后 24 小时内，每个回调都带两个签名（新旧密钥各一个），你部署新密钥期间校验照常通过。库只要匹配任意一个签名就会通过。新密钥最多需要 1 分钟同步到所有 Wizzx 服务器，所以轮换后刚发出的少数回调只带旧签名：部署好新密钥之前，请继续接受旧密钥。
+
+如果密钥泄漏，轮换时打开「立即作废旧密钥」，旧密钥会在 1 分钟内停止签名。
+
+## 兼容约定
+
+- 忽略不认识的事件类型，以后可能新增。
+- `data` 里的字段只增不删、不改名。遇到不认识的字段不要报错。
+- `webhook-id` 对应一个事件，不是一个任务。目前每个任务只有一个事件。
+- Wizzx 不提供固定的来源 IP 列表。请用签名验证请求，不要依赖 IP 白名单。

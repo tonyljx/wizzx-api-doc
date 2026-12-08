@@ -636,6 +636,102 @@ for (const relativePath of [
   }
 }
 
+// The home page model directory links every model guide in the navigation
+// exactly once, in both locales.
+for (const language of docsNavigation.navigation.languages) {
+  const prefix = language.language === "en" ? "" : `${language.language}/`;
+  const guidePages = [];
+  const collect = (node) => {
+    if (typeof node === "string") {
+      if (node.startsWith(`${prefix}models/`)) guidePages.push(node);
+      return;
+    }
+    for (const child of [
+      ...(node.tabs ?? []),
+      ...(node.groups ?? []),
+      ...(node.pages ?? []),
+    ]) {
+      collect(child);
+    }
+  };
+  collect(language);
+  const relativePath = `${prefix}index.mdx`;
+  const page = await readFile(`${root}/${relativePath}`, "utf8");
+  const linked = [
+    ...page.matchAll(/^\| \[[^\]]+\]\(\/((?:[a-z]{2}\/)?models\/[^)]+)\) \|/gm),
+  ].map((match) => match[1]);
+  for (const guide of guidePages) {
+    assert.equal(
+      linked.filter((listed) => listed === guide).length,
+      1,
+      `${relativePath} must link ${guide} exactly once`,
+    );
+  }
+  for (const listed of linked) {
+    assert.ok(
+      guidePages.includes(listed),
+      `${relativePath} links ${listed}, which is not a model guide in docs.json`,
+    );
+  }
+}
+
+// Platform task webhooks: every submit and music request takes callback_url
+// and documents the signed result event as a callback.
+const callbackRef = "#/components/schemas/CallbackURL";
+const taskResultCallback =
+  openapi.components.callbacks?.TaskResult?.["{$request.body#/callback_url}"]
+    ?.post;
+assert.ok(taskResultCallback, "missing components.callbacks.TaskResult");
+assert.equal(
+  taskResultCallback.requestBody.content["application/json"].schema.$ref,
+  "#/components/schemas/TaskWebhookEvent",
+);
+assert.deepEqual(
+  taskResultCallback.parameters.map((parameter) => parameter.name),
+  ["webhook-id", "webhook-timestamp", "webhook-signature"],
+);
+assert.equal(
+  schemas.TaskWebhookEvent.properties.data.$ref,
+  "#/components/schemas/TaskStatusData",
+);
+assert.ok(
+  schemas.TaskStatusData.required.includes("model_key"),
+  "TaskStatusData must require model_key",
+);
+let callbackOperations = 0;
+for (const [path, pathItem] of Object.entries(openapi.paths)) {
+  if (
+    !path.startsWith("/api/v1/task/submit/") &&
+    path !== "/api/v1/music/{action}"
+  ) {
+    continue;
+  }
+  const operation = pathItem.post;
+  const schemaName = operation.requestBody.content[
+    "application/json"
+  ].schema.$ref
+    .split("/")
+    .at(-1);
+  assert.equal(
+    schemas[schemaName].properties.callback_url?.$ref,
+    callbackRef,
+    `${schemaName} (${path}) must accept callback_url`,
+  );
+  assert.equal(
+    operation.callbacks?.taskResult?.$ref,
+    "#/components/callbacks/TaskResult",
+    `${path} must document the task result callback`,
+  );
+  assert.ok(
+    operation.responses["400"].content["application/json"].examples[
+      "callback_url_not_accepted"
+    ],
+    `${path} must show the callback_url_not_accepted example`,
+  );
+  callbackOperations += 1;
+}
+assert.ok(callbackOperations >= publicModelKeys.length + 1);
+
 console.log(
   `OpenAPI contract verified: ${publicModelKeys.length} public model schemas, ${frontmatterOperations} endpoint bindings, and ${jsonBlocks} JSON examples.`,
 );

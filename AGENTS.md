@@ -8,12 +8,15 @@
 
 - A model removal, disablement, or public-catalog hide in `/Users/tony/backend/gin-ai-api` must include a documentation audit in this repository. A retained backend adapter or submit route may exist for compatibility and does not by itself make the model public.
 - Update every current public surface that applies: English and Chinese model pages, endpoint pages, `docs.json` navigation, home/catalog cards, pricing, agent guides, OpenAPI manifests/generators, and the generated `api-reference/openapi.json` artifact.
+- The same applies to model launches. Add the model's rows to the tables in `api-reference/overview.mdx` and `zh/api-reference/overview.mdx` (`scripts/check-openapi-contract.mjs` fails if a public model is missing or a retired one is still listed).
 - Search for every retired model key and display name after editing. Remove stale current-state claims, but preserve dated changelog and audit history; annotate historical references only when their context is ambiguous.
 - Run the OpenAPI and agent-document checks plus `mint broken-links`. Confirm retired keys are absent from current public surfaces before handing off the change.
 
 ## Project Structure & Module Organization
 
 - Root config lives in `docs.json`; keep navigation, theme colors (`primary` orange palette), and branding (`logo/`, `favicon.svg`) in sync with page additions.
+- Navigation has four tabs per language: Guides, API reference, Pricing, Changelog (中文：指南、API 参考、定价、更新日志). Model guide and endpoint pages sit in a nested group named after the model maker (the `provider` from `GET /pricing`) inside their modality group; put a new model in its maker's group in both languages, or add a new maker group.
+- The API reference tab opens with the API guide group (`api-reference/overview`, `api-reference/rate-limits`, `api-reference/error-codes`). Rate limits come from `rate_limit` in gin-ai-api `configs/config.yaml`; error bodies come from gin-ai-api `pkg/response/errors.go`. Update these pages and the error examples in `scripts/update-openapi-schema.mjs` when either changes.
 - Top-level guides include `index.mdx`, `quickstart.mdx`, and `development.mdx`; topical content sits under `essentials/` and `ai-tools/`.
 - API docs live in `api-reference/`, with endpoint examples in `api-reference/endpoint/`; update page slugs to match filenames.
 - Reusable snippets belong in `snippets/`; shared assets go in `images/` and `logo/`. Avoid orphan files—every new page should be linked from `docs.json` navigation.

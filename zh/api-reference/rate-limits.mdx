@@ -1,0 +1,56 @@
+---
+title: "速率限制"
+description: "任务提交、状态查询和其他接口的账号级限额、X-RateLimit 响应头，以及如何处理 429"
+---
+
+## 限额
+
+限额按账号、按秒计算。同一账号下的所有 API Key 共用限额，下表中每个接口组各自计数。
+
+| 接口组 | 请求 | 限额 |
+| --- | --- | --- |
+| 任务提交 | `POST /api/v1/task/submit/{model_key}` | 每秒 3 次 |
+| 音乐提交 | `POST /api/v1/music/{action}` | 每秒 3 次 |
+| 任务状态查询 | `GET /api/v1/task/{task_id}`、`GET /api/v1/task/status`、`POST /api/v1/task/status` | 每秒 10 次 |
+| 其他需要鉴权的接口 | 例如 `GET /api/v1/credits/balance` | 每秒 5 次 |
+
+任务提交的限额由所有模型共用：每秒一共可以提交 3 次，而不是每个模型各 3 次。
+
+公开的目录接口（`GET /pricing`、`GET /v1/models`、`GET /pricing/metrics`）无需 API Key，不计入上述限额。
+
+## 限流响应头
+
+使用 API Key 发起的请求，响应中会带上对应接口组的计数：
+
+| 响应头 | 含义 |
+| --- | --- |
+| `X-RateLimit-Limit` | 该接口组每秒允许的请求数 |
+| `X-RateLimit-Remaining` | 当前窗口内剩余的请求数 |
+| `X-RateLimit-Reset` | 当前窗口重置的时间（Unix 时间戳，单位秒） |
+
+## 处理 429
+
+超出限额的请求在到达模型之前就会被拒绝，因此不会扣费，也不会创建任务。响应为 HTTP `429`，错误码为 `rate_limit_exceeded`。需要等待的秒数同时出现在 `retry_after` 字段和 `Retry-After`、`X-Retry-After` 响应头中：
+
+```json
+{
+  "error": {
+    "message": "Rate limit exceeded. You are sending requests too quickly. Retry after 1 seconds.",
+    "type": "rate_limit_error",
+    "param": null,
+    "code": "rate_limit_exceeded"
+  },
+  "request_id": "7d1f0c52-3b8e-4f7a-9a61-2c4e8b9d0f13",
+  "retry_after": 1
+}
+```
+
+避免触发限流的做法：
+
+- **等待后重试一次。** 等待 `retry_after` 秒后重新发送同一个请求。重试提交时沿用原来的 `Idempotency-Key`，确保不会重复扣费。
+- **在客户端排队。** 需要批量创建任务时，每秒最多提交 3 次，不要一次性全部发出。
+- **按间隔轮询。** 每个任务每隔几秒查询一次就足够。按 3 秒间隔计算，每秒 10 次的查询限额可以同时跟踪约 30 个进行中的任务。
+
+## 提高限额
+
+如果你的业务需要更高的限额，请发送邮件至 [support@wizzx.ai](mailto:support@wizzx.ai)，并附上账号邮箱和预期的请求速率。

@@ -1,0 +1,170 @@
+---
+title: "API overview"
+description: "Base URL, authentication, the shared asynchronous task flow, and every model endpoint with its model_key"
+---
+
+## Get an API key
+
+Create or rotate keys in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). New accounts receive 200 free credits after sign-in (`1,000 credits = 1 USD`).
+
+Every endpoint is served from `https://api.wizzx.ai`. Send your key as a Bearer token on each authenticated request, and keep it on your server rather than in browser code:
+
+```bash
+curl --fail-with-body --silent --show-error \
+  https://api.wizzx.ai/api/v1/credits/balance \
+  -H "Authorization: Bearer $WIZZX_API_KEY"
+```
+
+`GET /pricing`, `GET /v1/models`, and `GET /pricing/metrics` are public and need no key.
+
+## How a task runs
+
+Every image, video, and music model is asynchronous and uses the same calls. Switching models only changes the `model_key` in the submit path and the request fields that model accepts.
+
+<Steps>
+  <Step title="Submit">
+    `POST /api/v1/task/submit/{model_key}` validates the request, reserves credits, and returns `data.task_id`. Suno uses `POST /api/v1/music/{action}` instead. Add an `Idempotency-Key` header (up to 128 characters) so a retried submit is not billed twice within 24 hours.
+  </Step>
+  <Step title="Poll">
+    Call `GET /api/v1/task/{task_id}` until `data.status` is `SUCCEEDED` or `FAILED`. While the task runs, the status is `PENDING`, `QUEUED`, `PROCESSING`, or `REVIEW_REQUIRED`.
+  </Step>
+  <Step title="Collect the output">
+    Read the generated files from `data.result_urls` (Suno also returns `data.result`). If a task fails, its reserved credits are refunded automatically.
+  </Step>
+</Steps>
+
+<CardGroup cols={3}>
+  <Card title="Check task status" icon="list-check" href="/api-reference/endpoint/task-status">
+    Poll one task by `task_id`.
+  </Card>
+  <Card title="Get credit balance" icon="wallet" href="/api-reference/endpoint/credit-balance">
+    Read the credit balance of the calling account.
+  </Card>
+  <Card title="List models and pricing" icon="tag" href="/api-reference/endpoint/pricing">
+    Live catalog with every `model_key` and credit tier. No key needed.
+  </Card>
+</CardGroup>
+
+## Video models
+
+Text-to-video, image-to-video, first/last-frame, and reference-to-video models. Billing is per second or per video depending on the model; `GET /pricing` returns the current unit and tiers.
+
+| Model | Maker | `model_key` | Docs |
+| --- | --- | --- | --- |
+| Veo 3.1 | Google | `veo3` | [API reference](/api-reference/endpoint/submit-veo3) · [Model guide](/models/veo-3-1) |
+| Gemini Omni Flash | Google | `gemini-omni-flash` | [API reference](/api-reference/endpoint/submit-gemini-omni-flash) · [Model guide](/models/gemini-omni-flash) |
+| Gemini Omni 1.2 Flash | Google | `gemini-omni-1.2-flash` | [API reference](/api-reference/endpoint/submit-gemini-omni-1-2-flash) · [Model guide](/models/gemini-omni-1-2-flash) |
+| Gemini Omni Video | Google | `gemini-omni-video` | [API reference](/api-reference/endpoint/submit-gemini-omni-video) · [Model guide](/models/gemini-omni-video) |
+| Seedance 2.5 | ByteDance | `seedance-2.5` | [API reference](/api-reference/endpoint/submit-seedance-2-5) · [Model guide](/models/seedance-2-5) |
+| Seedance 2.5 Flash | ByteDance | `seedance-2.5-flash` | [API reference](/api-reference/endpoint/submit-seedance-2-5-flash) · [Model guide](/models/seedance-2-5-flash) |
+| Seedance 2.0 | ByteDance | `seedance-2.0` | [API reference](/api-reference/endpoint/submit-seedance-2-0) · [Model guide](/models/seedance-2-0) |
+| Seedance 2.0 Fast | ByteDance | `seedance-2.0-fast` | [API reference](/api-reference/endpoint/submit-seedance-2-0-fast) · [Model guide](/models/seedance-2-0-fast) |
+| Seedance 2.0 Mini | ByteDance | `seedance-2.0-mini` | [API reference](/api-reference/endpoint/submit-seedance-2-0-mini) · [Model guide](/models/seedance-2-0-mini) |
+| Seedance Pro Fast | ByteDance | `seedance-pro-fast` | [API reference](/api-reference/endpoint/submit-seedance-pro-fast) · [Model guide](/models/seedance-pro-fast) |
+| Kling v4 | Kuaishou Kling | `kling-v4` | [API reference](/api-reference/endpoint/submit-kling-v4) · [Model guide](/models/kling-v4) |
+| Kling v4 Flash | Kuaishou Kling | `kling-v4-flash` | [API reference](/api-reference/endpoint/submit-kling-v4-flash) · [Model guide](/models/kling-v4-flash) |
+| Kling Video O1 | Kuaishou Kling | `kling-video-o1` | [API reference](/api-reference/endpoint/submit-kling-video-o1) · [Model guide](/models/kling-video-o1) |
+| Kling v3 | Kuaishou Kling | `kling-v3` | [API reference](/api-reference/endpoint/submit-kling-v3) · [Model guide](/models/kling-v3) |
+| Kling v3 Omni | Kuaishou Kling | `kling-v3-omni` | [API reference](/api-reference/endpoint/submit-kling-v3-omni) · [Model guide](/models/kling-v3-omni) |
+| Kling AI | Kuaishou Kling | `kling-ai` | [API reference](/api-reference/endpoint/submit-kling-ai) · [Model guide](/models/kling-ai) |
+| PixVerse V6 Max | PixVerse | `pixverse-v6-max` | [API reference](/api-reference/endpoint/submit-pixverse-v6-max) · [Model guide](/models/pixverse-v6-max) |
+| PixVerse V6 | PixVerse | `pixverse-v6` | [API reference](/api-reference/endpoint/submit-pixverse-v6) · [Model guide](/models/pixverse-v6) |
+| Grok Imagine Video 1.5 | xAI | `grok-imagine-video-1.5` | [API reference](/api-reference/endpoint/submit-grok-imagine-video-1-5) · [Model guide](/models/grok-imagine-video-1-5) |
+| MiniMax H3 | MiniMax | `minimax-h3` | [API reference](/api-reference/endpoint/submit-minimax-h3) · [Model guide](/models/minimax-h3) |
+| Hailuo 2.3 | MiniMax | `hailuo-2.3` | [API reference](/api-reference/endpoint/submit-hailuo-2-3) · [Model guide](/models/hailuo-2-3) |
+| Wan 3.0 | Alibaba | `wan-3.0` | [API reference](/api-reference/endpoint/submit-wan-3-0) · [Model guide](/models/wan-3-0) |
+| Wan 3.0 Prime | Alibaba | `wan-3.0-prime` | [API reference](/api-reference/endpoint/submit-wan-3-0-prime) · [Model guide](/models/wan-3-0-prime) |
+| Wan 2.7 | Alibaba | `wan-2.7` | [API reference](/api-reference/endpoint/submit-wan-2-7) · [Model guide](/models/wan-2-7) |
+| WAN 2.6 Flash | Alibaba | `wan-2.6-flash` | [API reference](/api-reference/endpoint/submit-wan-2-6-flash) · [Model guide](/models/wan-2-6-flash) |
+| Wan 2.2 Speech-to-Video | Alibaba | `wan-2.2-speech-to-video` | [API reference](/api-reference/endpoint/submit-wan-2-2-speech-to-video) · [Model guide](/models/wan-2-2-speech-to-video) |
+| HappyHorse 1.1 | Alibaba | `happyhorse-1.1` | [API reference](/api-reference/endpoint/submit-happyhorse-1-1) · [Model guide](/models/happyhorse-1-1) |
+| Vidu Q4 | Vidu | `vidu-q4` | [API reference](/api-reference/endpoint/submit-vidu-q4) · [Model guide](/models/vidu-q4) |
+| Vidu Q3 Pro | Vidu | `vidu-q3-pro` | [API reference](/api-reference/endpoint/submit-vidu-q3-pro) · [Model guide](/models/vidu-q3-pro) |
+| Vidu Q3 Turbo | Vidu | `vidu-q3-turbo` | [API reference](/api-reference/endpoint/submit-vidu-q3-turbo) · [Model guide](/models/vidu-q3-turbo) |
+| FLUX.3 Video | Black Forest Labs | `flux-3-video` | [API reference](/api-reference/endpoint/submit-flux-3-video) · [Model guide](/models/flux-3-video) |
+| LTX 2.5 Pro | Lightricks | `ltx-2.5-pro` | [API reference](/api-reference/endpoint/submit-ltx-2-5-pro) · [Model guide](/models/ltx-2-5-pro) |
+| LTX 2.5 Fast | Lightricks | `ltx-2.5-fast` | [API reference](/api-reference/endpoint/submit-ltx-2-5-fast) · [Model guide](/models/ltx-2-5-fast) |
+| Magi-2 | Sand.ai | `magi-2` | [API reference](/api-reference/endpoint/submit-magi-2) · [Model guide](/models/magi-2) |
+| SkyReels V4 | Skywork | `skyreels-v4` | [API reference](/api-reference/endpoint/submit-skyreels-v4) · [Model guide](/models/skyreels-v4) |
+| Muse Video | Muse | `muse-video` | [API reference](/api-reference/endpoint/submit-muse-video) · [Model guide](/models/muse-video) |
+
+## Image models
+
+Image generation and editing, plus background removal and upscaling.
+
+| Model | Maker | `model_key` | Docs |
+| --- | --- | --- | --- |
+| Nano Banana 2.1 | Google | `nano-banana-2.1` | [API reference](/api-reference/endpoint/submit-nano-banana-2-1) · [Model guide](/models/nano-banana-2-1) |
+| Nano Banana 2 | Google | `nano-banana-2` | [API reference](/api-reference/endpoint/submit-nano-banana-2) · [Model guide](/models/nano-banana-2) |
+| Nano Banana 2 Lite | Google | `nano-banana-2-lite` | [API reference](/api-reference/endpoint/submit-nano-banana-2-lite) · [Model guide](/models/nano-banana-2-lite) |
+| Nano Banana Pro | Google | `nano-banana-pro` | [API reference](/api-reference/endpoint/submit-nano-banana-pro) · [Model guide](/models/nano-banana-pro) |
+| Nano Banana | Google | `nano-banana` | [API reference](/api-reference/endpoint/submit-nano-banana) · [Model guide](/models/nano-banana) |
+| Imagen 4 | Google | `imagen-4` | [API reference](/api-reference/endpoint/submit-imagen-4) · [Model guide](/models/imagen-4) |
+| GPT Image 2.6 | OpenAI | `gpt-image-2.6` | [API reference](/api-reference/endpoint/submit-gpt-image-2-6) · [Model guide](/models/gpt-image-2-6) |
+| GPT Image 2.5 | OpenAI | `gpt-image-2.5` | [API reference](/api-reference/endpoint/submit-gpt-image-2-5) · [Model guide](/models/gpt-image-2-5) |
+| GPT Image 2 | OpenAI | `gpt-image-2` | [API reference](/api-reference/endpoint/submit-gpt-image-2) · [Model guide](/models/gpt-image-2) |
+| Grok Imagine Image 2.0 | xAI | `grok-imagine-image-2` | [API reference](/api-reference/endpoint/submit-grok-imagine-image-2) · [Model guide](/models/grok-imagine-image-2) |
+| Midjourney | Midjourney | `midjourney` | [API reference](/api-reference/endpoint/submit-midjourney) · [Model guide](/models/midjourney) |
+| FLUX.3 | Black Forest Labs | `flux-3-image` | [API reference](/api-reference/endpoint/submit-flux-3-image) · [Model guide](/models/flux-3-image) |
+| FLUX.3 Klein | Black Forest Labs | `flux-3-klein` | [API reference](/api-reference/endpoint/submit-flux-3-klein) · [Model guide](/models/flux-3-klein) |
+| FLUX.2 Max | Black Forest Labs | `flux-2-max` | [API reference](/api-reference/endpoint/submit-flux-2-max) · [Model guide](/models/flux-2-max) |
+| Seedream 5.5 | ByteDance | `seedream-5.5` | [API reference](/api-reference/endpoint/submit-seedream-5-5) · [Model guide](/models/seedream-5-5) |
+| Seedream 5.0 Pro | ByteDance | `seedream-5-pro` | [API reference](/api-reference/endpoint/submit-seedream-5-pro) · [Model guide](/models/seedream-5-pro) |
+| Seedream 5.0 Lite | ByteDance | `seedream-5-lite` | [API reference](/api-reference/endpoint/submit-seedream-5-lite) · [Model guide](/models/seedream-5-lite) |
+| Seedream 5.0 Flash | ByteDance | `seedream-5-flash` | [API reference](/api-reference/endpoint/submit-seedream-5-flash) · [Model guide](/models/seedream-5-flash) |
+| Seedream 4.5 | ByteDance | `seedream-4.5` | [API reference](/api-reference/endpoint/submit-seedream-4-5) · [Model guide](/models/seedream) |
+| Seedream 4.0 | ByteDance | `seedream-4` | [API reference](/api-reference/endpoint/submit-seedream-4) · [Model guide](/models/seedream) |
+| Qwen Image 3.0 Pro | Alibaba | `qwen-image-3.0-pro` | [API reference](/api-reference/endpoint/submit-qwen-image-3-0-pro) · [Model guide](/models/qwen-image-3-0-pro) |
+| Qwen Image 3.0 | Alibaba | `qwen-image-3.0` | [API reference](/api-reference/endpoint/submit-qwen-image-3-0) · [Model guide](/models/qwen-image-3-0) |
+| Qwen Image 2.0 Pro | Alibaba | `qwen-image-2.0-pro` | [API reference](/api-reference/endpoint/submit-qwen-image-2-0-pro) · [Model guide](/models/qwen-image-2) |
+| Qwen Image 2.0 | Alibaba | `qwen-image-2.0` | [API reference](/api-reference/endpoint/submit-qwen-image-2-0) · [Model guide](/models/qwen-image-2) |
+| Wan 2.7 Image Pro | Alibaba | `wan-2.7-image-pro` | [API reference](/api-reference/endpoint/submit-wan-2-7-image-pro) · [Model guide](/models/wan-2-7-image-pro) |
+| Wan 2.7 Image | Alibaba | `wan-2.7-image` | [API reference](/api-reference/endpoint/submit-wan-2-7-image) · [Model guide](/models/wan-2-7-image) |
+| Z-Image Turbo | Alibaba | `z-image-turbo` | [API reference](/api-reference/endpoint/submit-z-image-turbo) · [Model guide](/models/z-image-turbo) |
+| Ideogram V3 | Ideogram | `ideogram-v3` | [API reference](/api-reference/endpoint/submit-ideogram-v3) · [Model guide](/models/ideogram-v3) |
+| Ideogram Character | Ideogram | `ideogram-character` | [API reference](/api-reference/endpoint/submit-ideogram-character) · [Model guide](/models/ideogram-character) |
+| Recraft Remove Background | Recraft | `recraft-remove-background` | [API reference](/api-reference/endpoint/submit-recraft-remove-background) · [Model guide](/models/recraft-remove-background) |
+| Recraft Crisp Upscale | Recraft | `recraft-crisp-upscale` | [API reference](/api-reference/endpoint/submit-recraft-crisp-upscale) · [Model guide](/models/recraft-crisp-upscale) |
+| Kling v4 Image | Kuaishou Kling | `kling-v4-image` | [API reference](/api-reference/endpoint/submit-kling-v4-image) · [Model guide](/models/kling-v4-image) |
+| MiniMax H3 Image | MiniMax | `minimax-h3-image` | [API reference](/api-reference/endpoint/submit-minimax-h3-image) · [Model guide](/models/minimax-h3-image) |
+| Hunyuan Image 3.5 | Tencent | `hunyuan-image-3.5` | [API reference](/api-reference/endpoint/submit-hunyuan-image-3-5) · [Model guide](/models/hunyuan-image-3-5) |
+| Muse Image | Muse | `muse-image` | [API reference](/api-reference/endpoint/submit-muse-image) · [Model guide](/models/muse-image) |
+
+## Audio models
+
+Suno creates, extends, edits, separates, analyzes, and exports tracks through `POST /api/v1/music/{action}`.
+
+| Model | Maker | `model_key` | Docs |
+| --- | --- | --- | --- |
+| Suno V6 | Suno | `suno` | [API reference](/api-reference/endpoint/submit-music) · [Model guide](/models/suno) |
+
+## Errors and limits
+
+Every error uses the same OpenAI-compatible body. Branch on `error.code`, and include `request_id` when you contact support.
+
+```json
+{
+  "error": {
+    "message": "Missing API key. Include your API key in the Authorization header using Bearer authentication.",
+    "type": "authentication_error",
+    "param": null,
+    "code": "missing_api_key"
+  },
+  "request_id": "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c"
+}
+```
+
+<CardGroup cols={2}>
+  <Card title="Rate limits" icon="gauge" href="/api-reference/rate-limits">
+    Per-account limits for submit, status, and other calls, and how to handle `429`.
+  </Card>
+  <Card title="Error codes" icon="triangle-exclamation" href="/api-reference/error-codes">
+    Every `error.code`, what causes it, and how to fix it.
+  </Card>
+</CardGroup>
+
+## Machine-readable references
+
+- [OpenAPI 3.1 specification](https://docs.wizzx.ai/api-reference/openapi.json) for SDK generators, validators, and agent tools.
+- [`llms.txt`](https://docs.wizzx.ai/llms.txt): a compact index of these docs for coding agents.
+- [Generate media with AI agents](/ai-tools/media-generation-agents): a ready-made execution contract for Claude Code, Codex, and other shell-capable agents.

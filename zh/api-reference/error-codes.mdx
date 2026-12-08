@@ -155,7 +155,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```json
 {
   "error": {
-    "message": "Model 'invalid-model' is not supported. Check available models in the API documentation.",
+    "message": "Model 'invalid-model' is not supported. Query GET /v1/models or GET /pricing for supported model keys.",
     "type": "invalid_request_error",
     "param": "model",
     "code": "model_not_supported"
@@ -164,6 +164,21 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```
 
 **解决方案：** 使用支持的模型名称。查看 [定价页面](/zh/pricing) 了解可用模型。
+
+### `content_policy_violation`
+
+```json
+{
+  "error": {
+    "message": "Your request was rejected by our content policy. Revise the prompt and try again.",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "content_policy_violation"
+  }
+}
+```
+
+**解决方案：** 调整提示词或参考素材以符合安全策略。该拒绝发生在入队前，不会创建任务也不会扣除积分。
 
 ---
 
@@ -176,7 +191,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```json
 {
   "error": {
-    "message": "Insufficient credits: balance is 50 credits, but this request requires 100 credits (shortfall: 50 credits). Top up at https://wizzx.ai/dashboard/billing",
+    "message": "You have insufficient credits. Your balance is 50 credits, but this request requires 100 credits (50 more needed). Top up at https://wizzx.ai/dashboard/billing to continue.",
     "type": "insufficient_quota",
     "param": null,
     "code": "insufficient_credits"
@@ -378,9 +393,9 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```json
 {
   "error": {
-    "message": "Idempotency-Key was already used with a different request payload or endpoint. Generate a new Idempotency-Key for a new task.",
+    "message": "Idempotency-Key was already used with different request parameters. Use a new Idempotency-Key for each distinct request.",
     "type": "conflict_error",
-    "param": "Idempotency-Key",
+    "param": null,
     "code": "idempotency_key_conflict"
   }
 }
@@ -393,9 +408,9 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```json
 {
   "error": {
-    "message": "A request with this Idempotency-Key is currently being processed. Wait briefly before retrying.",
+    "message": "A request with this Idempotency-Key is currently being processed. Wait a moment before retrying.",
     "type": "conflict_error",
-    "param": "Idempotency-Key",
+    "param": null,
     "code": "idempotency_key_in_progress"
   }
 }
@@ -468,21 +483,6 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```
 
 **解决方案：** 将图片转换为 JPEG、PNG 或 WebP 格式。
-
-### `content_policy_violation`
-
-```json
-{
-  "error": {
-    "message": "Request blocked by content safety policy.",
-    "type": "unprocessable_entity_error",
-    "param": "prompt",
-    "code": "content_policy_violation"
-  }
-}
-```
-
-**解决方案：** 调整提示词或参考素材以符合安全策略。该拒绝发生在入队前，不会创建任务也不会扣除积分。
 
 ---
 
@@ -643,7 +643,7 @@ def call_api_with_retry(func, max_retries=3):
 ```json
 {
   "error": {
-    "message": "Content moderation is temporarily unavailable. Retry after a brief wait.",
+    "message": "Content moderation is temporarily unavailable. Please retry your request in a moment.",
     "type": "service_unavailable",
     "param": null,
     "code": "moderation_unavailable"

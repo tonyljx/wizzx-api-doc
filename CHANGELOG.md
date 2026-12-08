@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-08 (v1.4.3)
+
+### Removed
+
+- **Kling AI `callback_url`** (model pages EN/ZH and the OpenAPI `KlingSubmitRequest`). The gateway used to pass it to the upstream supplier, which then called the customer directly in the supplier's own format. gin-ai-api now drops the field (tonyljx/gin-ai-api#24), and Wizzx has no platform callback: poll `GET /api/v1/task/{task_id}` instead.
+- **Flux Kontext `webhook_url` / `webhook_secret`** (hidden legacy model and endpoint pages EN/ZH, OpenAPI `FluxKontextSubmitRequest`). The backend never forwarded them for Max and never read them for Pro; they are now removed there as well.
+
 ## 2026-12-08 (v1.4.2)
 
 ### Added

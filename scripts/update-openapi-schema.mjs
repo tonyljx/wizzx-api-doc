@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.4.2",
+  version: "1.4.3",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -836,7 +836,6 @@ Object.assign(api.components.schemas, {
         items: ref("DynamicMask"),
       },
       camera_control: ref("CameraControl"),
-      callback_url: { type: "string", format: "uri" },
       external_task_id: { type: "string" },
     },
     allOf: [

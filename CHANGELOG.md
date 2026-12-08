@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08 (docs layout)
+
+No page URL and no OpenAPI operation changed.
+
+### Changed
+
+- **Home page** (`index.mdx`, `zh/index.mdx`) is now an Overview in the style of the MiniMax developer docs: two sentences on what Wizzx AI is, three entry cards (Quickstart, API overview, Pricing), and one table per modality listing every model guide with its maker and a one-line description. It replaces the "Why Wizzx AI?" cards and the per-model card grid. `scripts/check-openapi-contract.mjs` now fails if the directory misses a model guide from `docs.json` or links one that is not there.
+- **Guides sidebar**: the groups are Getting started, Model guides and Agent integrations. Video, Image and Audio Generation are collapsible groups inside Model guides, so the sidebar no longer lists 26 maker groups at once. Modality groups in both tabs carry `video`, `image` and `music` icons.
+- **Quickstart** (`introduction.mdx`, formerly "API Overview & Quickstart") now covers only the first task: before you start, authentication, submit, poll, next steps. The task lifecycle it repeated is in the API overview, and its discovery table moved to the API overview's "Discovery and machine-readable references" section.
+- **Endpoint pages**: the 144 pages in the API reference navigation no longer repeat a curl request in the body. The request panel already generates it from the OpenAPI examples, so the parameters now start right below the endpoint bar.
+- **Chinese site**: the banner and navbar are now in Chinese and point at the `wizzx.ai/zh/...` pages, through `banner` and `navbar` on the `zh` entry of `navigation.languages`.
+
 ## 2026-12-08 (v1.4.2)
 
 ### Added

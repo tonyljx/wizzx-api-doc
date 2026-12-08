@@ -8,19 +8,6 @@ openapi: "POST /api/v1/task/submit/seedance-pro-fast"
 
 `prompt` 和 `type` 必填。`image-to-video` 必须在 `image_urls` 中传入恰好一个公网 HTTP(S) URL；`text-to-video` 必须省略 `image_urls`。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-pro-fast \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "一只猫在温馨的客厅里弹钢琴",
-    "type": "text-to-video",
-    "duration": 5,
-    "aspect_ratio": "16:9"
-  }'
-```
-
 <Warning>
   省略 `resolution` 会使用当前 480p 默认值。由于公共网关 binding 的已知限制，显式发送 `480p` 目前会被拒绝；显式值只能使用 `720p` 或 `1080p`。后端固定使用 24fps，公开 Schema 不接受 `fps`。
 </Warning>

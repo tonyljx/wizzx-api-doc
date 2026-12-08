@@ -1,283 +1,103 @@
 ---
-title: "Welcome to Wizzx AI"
+title: "Overview"
 description: "Unified API for AI image, video, and music generation across 72 public models"
 ---
 
-## Why Wizzx AI?
-
-Access leading AI image, video, and audio models through one unified asynchronous API with transparent credit-based billing.
-
-<CardGroup cols={2}>
-  <Card title="Unified API" icon="plug">
-    One API key across 72 public models from Google, OpenAI, ByteDance, Black Forest Labs, Midjourney, Kuaishou, Alibaba, Ideogram, Recraft, MiniMax, xAI, Vidu, Lightricks, and more.
-  </Card>
-  <Card title="Cost Savings" icon="piggy-bank">
-    Save up to 33% compared to official pricing with automatic refund on failed tasks.
-  </Card>
-  <Card title="Simple Integration" icon="code">
-    RESTful submit and status endpoints with `Idempotency-Key` deduplication and full OpenAPI schemas.
-  </Card>
-  <Card title="Pay As You Go" icon="credit-card">
-    Credit-based system (`1,000 credits = 1 USD`). Only pay for succeeded tasks.
-  </Card>
-</CardGroup>
-
-## Get Started
-
-<CardGroup cols={2}>
-  <Card
-    title="API Overview & Quickstart"
-    icon="rocket"
-    href="/introduction"
-  >
-    Send your first authenticated request and poll results in 60 seconds.
-  </Card>
-  <Card
-    title="View Pricing"
-    icon="tag"
-    href="/pricing"
-  >
-    See detailed credit tiers for all public models (`1,000 credits = 1 USD`).
-  </Card>
-</CardGroup>
-
-## Image Generation
-
-Generate, edit, upscale, and isolate images across 33 public image models.
+Wizzx AI gives you one API key and one asynchronous task API for 72 image, video, and music models from Google, OpenAI, ByteDance, Kuaishou Kling, Alibaba, MiniMax, and more. You pay in credits (`1,000 credits = 1 USD`), up to 33% below official pricing, and credits for failed tasks are refunded automatically.
 
 <CardGroup cols={3}>
-  <Card title="Nano Banana 2.1" icon="wand-magic-sparkles" href="/models/nano-banana-2-1">
-    Google multi-reference editing (up to 14 images) at 1K/2K/4K from 19 credits.
+  <Card title="Quickstart" icon="rocket" href="/introduction">
+    Get an API key, submit your first task, and fetch the result.
   </Card>
-  <Card title="Nano Banana 2" icon="wand-magic-sparkles" href="/models/nano-banana-2">
-    Up to 14 references with 1K/2K/4K output.
+  <Card title="API overview" icon="code" href="/api-reference/overview">
+    Authentication, the task lifecycle, and every model's `model_key`.
   </Card>
-  <Card title="Nano Banana 2 Lite" icon="feather" href="/models/nano-banana-2-lite">
-    Budget generation at a fixed 24 credits.
-  </Card>
-  <Card title="Nano Banana Pro" icon="bolt" href="/models/nano-banana-pro">
-    High-detail Google generation up to 4K.
-  </Card>
-  <Card title="Nano Banana" icon="lemon" href="/models/nano-banana">
-    Google-powered smart mode generation.
-  </Card>
-  <Card title="Imagen 4" icon="image" href="/models/imagen-4">
-    Google Imagen 4 in Fast, Standard, and Ultra variants.
-  </Card>
-  <Card title="GPT Image 2.6" icon="image" href="/models/gpt-image-2-6">
-    OpenAI flagship 1K/2K/4K generation and 16-reference editing.
-  </Card>
-  <Card title="GPT Image 2.5" icon="image" href="/models/gpt-image-2-5">
-    OpenAI Flare and Sunburst 1K/2K/4K generation and editing.
-  </Card>
-  <Card title="GPT Image 2" icon="image" href="/models/gpt-image-2">
-    OpenAI generation and editing at 1K/2K/4K starting at 9 credits.
-  </Card>
-  <Card title="Grok Imagine Image 2.0" icon="bolt" href="/models/grok-imagine-image-2">
-    xAI generation and 5-reference editing at 29 credits.
-  </Card>
-  <Card title="Midjourney" icon="palette" href="/models/midjourney">
-    Midjourney V8.2–V5.1 and Niji 8/7/6 four-image grids.
-  </Card>
-  <Card title="FLUX.3" icon="sparkles" href="/models/flux-3-image">
-    Black Forest Labs flagship from 768sq to 4K with grounding.
-  </Card>
-  <Card title="FLUX.3 Klein" icon="feather" href="/models/flux-3-klein">
-    Fast, low-cost FLUX.3 companion starting at 10 credits.
-  </Card>
-  <Card title="FLUX.2 Max" icon="sparkles" href="/models/flux-2-max">
-    Studio-grade 1MP–4MP generation with up to 8 references.
-  </Card>
-  <Card title="Seedream 5.5" icon="sparkles" href="/models/seedream-5-5">
-    ByteDance flagship up to 3K with transparent PNG backgrounds.
-  </Card>
-  <Card title="Seedream 5.0 Pro" icon="image" href="/models/seedream-5-pro">
-    ByteDance text-rich generation and single-reference editing.
-  </Card>
-  <Card title="Seedream 5.0 Lite" icon="image" href="/models/seedream-5-lite">
-    Flat 44-credit 2K/3K/4K generation with up to 14 references.
-  </Card>
-  <Card title="Seedream 5.0 Flash" icon="bolt" href="/models/seedream-5-flash">
-    Low-latency 1K/1.5K/2K generation at a flat 25 credits.
-  </Card>
-  <Card title="Seedream 4.0 & 4.5" icon="sparkles" href="/models/seedream">
-    Multi-image fusion and batch generation up to 4K.
-  </Card>
-  <Card title="Qwen Image 3.0 Pro" icon="image" href="/models/qwen-image-3-0-pro">
-    Alibaba flagship bilingual typography and packaging design.
-  </Card>
-  <Card title="Qwen Image 3.0" icon="image" href="/models/qwen-image-3-0">
-    Bilingual text rendering and editing at a flat 30 credits.
-  </Card>
-  <Card title="Qwen Image 2.0" icon="image" href="/models/qwen-image-2">
-    Qwen Image 2.0 and 2.0 Pro at 1K/2K.
-  </Card>
-  <Card title="Wan 2.7 Image Pro" icon="image" href="/models/wan-2-7-image-pro">
-    Alibaba 1K/2K/4K generation with optional thinking mode.
-  </Card>
-  <Card title="Wan 2.7 Image" icon="image" href="/models/wan-2-7-image">
-    Cinematic 1K/2K generation and 9-reference editing at 34 credits.
-  </Card>
-  <Card title="Z-Image Turbo" icon="bolt" href="/models/z-image-turbo">
-    Distilled ultra-fast text-to-image at 6 credits.
-  </Card>
-  <Card title="Ideogram V3" icon="pen-nib" href="/models/ideogram-v3">
-    Graphic design, typography, remix, and masked editing.
-  </Card>
-  <Card title="Ideogram Character" icon="user" href="/models/ideogram-character">
-    Consistent character scenes from a single portrait reference.
-  </Card>
-  <Card title="Recraft Remove Background" icon="scissors" href="/models/recraft-remove-background">
-    Promptless clean foreground isolation at 8 credits.
-  </Card>
-  <Card title="Recraft Crisp Upscale" icon="expand" href="/models/recraft-crisp-upscale">
-    Promptless sharp image upscaling at 4 credits.
-  </Card>
-  <Card title="Kling v4 Image" icon="image" href="/models/kling-v4-image">
-    Kuaishou ultra-high-res 2K, 4K, and 8K generation.
-  </Card>
-  <Card title="MiniMax H3 Image" icon="image" href="/models/minimax-h3-image">
-    Up to 16 references and 4K output starting at 14 credits.
-  </Card>
-  <Card title="Hunyuan Image 3.5" icon="image" href="/models/hunyuan-image-3-5">
-    Tencent bilingual 1K/2K/4K generation and editing.
-  </Card>
-  <Card title="Muse Image" icon="feather" href="/models/muse-image">
-    Lightweight generation and 9-reference editing at 8 credits.
+  <Card title="Pricing" icon="tag" href="/pricing">
+    Credit tiers for every public model.
   </Card>
 </CardGroup>
 
-## Video Generation
+## Video models
 
-Create cinematic videos across 36 public video models.
+| Model | Maker | Description |
+| --- | --- | --- |
+| [Veo 3.1](/models/veo-3-1) | Google | Google Veo 3.1 Lite, Fast, and Quality up to 4K. |
+| [Gemini Omni Flash](/models/gemini-omni-flash) | Google | Fixed per-video pricing up to 4K. |
+| [Gemini Omni 1.2 Flash](/models/gemini-omni-1-2-flash) | Google | Google 360p–4K per-second video with frame and reference control. |
+| [Gemini Omni Video](/models/gemini-omni-video) | Google | Google per-video 720p/1080p/4K generation with up to 7 references. |
+| [Seedance 2.5](/models/seedance-2-5) | ByteDance | ByteDance flagship 4–30s video up to 4K with audio and image refs. |
+| [Seedance 2.5 Flash](/models/seedance-2-5-flash) | ByteDance | Fast 480p/720p Seedance 2.5 generation up to 30 seconds. |
+| [Seedance 2.0](/models/seedance-2-0) | ByteDance | Multimodal 4–15s video up to 4K with audio references. |
+| [Seedance 2.0 Fast](/models/seedance-2-0-fast) | ByteDance | Faster 480p/720p Seedance 2.0 video with native audio. |
+| [Seedance 2.0 Mini](/models/seedance-2-0-mini) | ByteDance | Low-cost 480p/720p video with audio. |
+| [Seedance Pro Fast](/models/seedance-pro-fast) | ByteDance | Fast video generation up to 1080p. |
+| [Kling v4](/models/kling-v4) | Kuaishou Kling | Kuaishou flagship 3–30s SDR/HDR video up to 4K with keyframes. |
+| [Kling v4 Flash](/models/kling-v4-flash) | Kuaishou Kling | Fast 720p Kling v4 video up to 20 seconds. |
+| [Kling Video O1](/models/kling-video-o1) | Kuaishou Kling | Reasoning-driven 720p/1080p video with frame or reference control. |
+| [Kling v3](/models/kling-v3) | Kuaishou Kling | 3–15s video at 720p/1080p with native audio. |
+| [Kling v3 Omni](/models/kling-v3-omni) | Kuaishou Kling | Up to 7 reference images in one video. |
+| [Kling AI](/models/kling-ai) | Kuaishou Kling | Kling V1.x–V2.6 with camera and trajectory controls. |
+| [PixVerse V6 Max](/models/pixverse-v6-max) | PixVerse | Flagship 360p–1080p PixVerse video up to 15 seconds. |
+| [PixVerse V6](/models/pixverse-v6) | PixVerse | Text, image, transition, and multi-reference video. |
+| [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5) | xAI | xAI 480p/720p/1080p video from text, frames, or references. |
+| [MiniMax H3](/models/minimax-h3) | MiniMax | 480p–2K stereo-audio video up to 30 seconds, from text, frames, or reference images and audio. |
+| [Hailuo 2.3](/models/hailuo-2-3) | MiniMax | MiniMax Standard and Pro image-to-video at 768p/1080p. |
+| [Wan 3.0](/models/wan-3-0) | Alibaba | Alibaba 2–30s multimodal video with image and audio references. |
+| [Wan 3.0 Prime](/models/wan-3-0-prime) | Alibaba | Flagship Wan 3.0 Prime up to 1080p and 30 seconds. |
+| [Wan 2.7](/models/wan-2-7) | Alibaba | Text, frame, reference, and driving-audio video at 720p/1080p. |
+| [Wan 2.6 Flash](/models/wan-2-6-flash) | Alibaba | Silent image-to-video at 720p/1080p. |
+| [Wan 2.2 Speech-to-Video](/models/wan-2-2-speech-to-video) | Alibaba | Lip-synced portrait video driven by speech audio. |
+| [HappyHorse 1.1](/models/happyhorse-1-1) | Alibaba | Alibaba text, image, and 9-reference video at 720p/1080p. |
+| [Vidu Q4](/models/vidu-q4) | Vidu | Image and 15-reference video from 540p up to 4K. |
+| [Vidu Q3 Pro](/models/vidu-q3-pro) | Vidu | 1–16s text and first/last-frame video with native audio. |
+| [Vidu Q3 Turbo](/models/vidu-q3-turbo) | Vidu | Fast, economical 540p/720p/1080p Vidu Q3 video. |
+| [FLUX.3 Video](/models/flux-3-video) | Black Forest Labs | Black Forest Labs Draft, HD, and FHD video up to 20 seconds. |
+| [LTX 2.5 Pro](/models/ltx-2-5-pro) | Lightricks | Lightricks 720p/1080p video with native audio up to 50 fps. |
+| [LTX 2.5 Fast](/models/ltx-2-5-fast) | Lightricks | Text, image, and audio-to-video up to 1440p and 20 seconds. |
+| [Magi-2](/models/magi-2) | Sand.ai | Sand.ai 1080p long-form video from 4 to 30 seconds. |
+| [SkyReels V4](/models/skyreels-v4) | Skywork | Skywork Fast and Standard narrative video up to 1080p. |
+| [Muse Video](/models/muse-video) | Muse | Ultra-budget 720p video with audio at 5 credits/s. |
 
-<CardGroup cols={3}>
-  <Card title="Veo 3.1" icon="video" href="/models/veo-3-1">
-    Google Veo 3.1 Lite, Fast, and Quality up to 4K.
-  </Card>
-  <Card title="Gemini Omni 1.2 Flash" icon="sparkles" href="/models/gemini-omni-1-2-flash">
-    Google 360p–4K per-second video with frame and reference control.
-  </Card>
-  <Card title="Gemini Omni Video" icon="video" href="/models/gemini-omni-video">
-    Google per-video 720p/1080p/4K generation with up to 7 references.
-  </Card>
-  <Card title="Gemini Omni Flash" icon="sparkles" href="/models/gemini-omni-flash">
-    Fixed per-video pricing up to 4K.
-  </Card>
-  <Card title="Seedance 2.5" icon="clapperboard" href="/models/seedance-2-5">
-    ByteDance flagship 4–30s video up to 4K with audio and image refs.
-  </Card>
-  <Card title="Seedance 2.5 Flash" icon="bolt" href="/models/seedance-2-5-flash">
-    Fast 480p/720p Seedance 2.5 generation up to 30 seconds.
-  </Card>
-  <Card title="Seedance 2.0" icon="clapperboard" href="/models/seedance-2-0">
-    Multimodal 4–15s video up to 4K with audio references.
-  </Card>
-  <Card title="Seedance 2.0 Fast" icon="bolt" href="/models/seedance-2-0-fast">
-    Faster 480p/720p Seedance 2.0 video with native audio.
-  </Card>
-  <Card title="Seedance 2.0 Mini" icon="clapperboard" href="/models/seedance-2-0-mini">
-    Low-cost 480p/720p video with audio.
-  </Card>
-  <Card title="Seedance Pro Fast" icon="clapperboard" href="/models/seedance-pro-fast">
-    Fast video generation up to 1080p.
-  </Card>
-  <Card title="Kling v4" icon="film" href="/models/kling-v4">
-    Kuaishou flagship 3–30s SDR/HDR video up to 4K with keyframes.
-  </Card>
-  <Card title="Kling v4 Flash" icon="bolt" href="/models/kling-v4-flash">
-    Fast 720p Kling v4 video up to 20 seconds.
-  </Card>
-  <Card title="Kling Video O1" icon="film" href="/models/kling-video-o1">
-    Reasoning-driven 720p/1080p video with frame or reference control.
-  </Card>
-  <Card title="Kling v3" icon="film" href="/models/kling-v3">
-    3–15s video at 720p/1080p with native audio.
-  </Card>
-  <Card title="Kling v3 Omni" icon="images" href="/models/kling-v3-omni">
-    Up to 7 reference images in one video.
-  </Card>
-  <Card title="Kling AI" icon="film" href="/models/kling-ai">
-    Kling V1.x–V2.6 with camera and trajectory controls.
-  </Card>
-  <Card title="PixVerse V6 Max" icon="wand-magic-sparkles" href="/models/pixverse-v6-max">
-    Flagship 360p–1080p PixVerse video up to 15 seconds.
-  </Card>
-  <Card title="PixVerse V6" icon="wand-magic-sparkles" href="/models/pixverse-v6">
-    Text, image, transition, and multi-reference video.
-  </Card>
-  <Card title="Grok Imagine Video 1.5" icon="bolt" href="/models/grok-imagine-video-1-5">
-    xAI 480p/720p/1080p video from text, frames, or references.
-  </Card>
-  <Card title="MiniMax H3" icon="video" href="/models/minimax-h3">
-    480p–2K stereo-audio video up to 30 seconds, from text, frames, or reference images and audio.
-  </Card>
-  <Card title="Hailuo 2.3" icon="video" href="/models/hailuo-2-3">
-    MiniMax Standard and Pro image-to-video at 768p/1080p.
-  </Card>
-  <Card title="Wan 3.0" icon="video" href="/models/wan-3-0">
-    Alibaba 2–30s multimodal video with image and audio references.
-  </Card>
-  <Card title="Wan 3.0 Prime" icon="sparkles" href="/models/wan-3-0-prime">
-    Flagship Wan 3.0 Prime up to 1080p and 30 seconds.
-  </Card>
-  <Card title="Wan 2.7" icon="video" href="/models/wan-2-7">
-    Text, frame, reference, and driving-audio video at 720p/1080p.
-  </Card>
-  <Card title="Wan 2.6 Flash" icon="image" href="/models/wan-2-6-flash">
-    Silent image-to-video at 720p/1080p.
-  </Card>
-  <Card title="Wan 2.2 Speech-to-Video" icon="microphone" href="/models/wan-2-2-speech-to-video">
-    Lip-synced portrait video driven by speech audio.
-  </Card>
-  <Card title="HappyHorse 1.1" icon="video" href="/models/happyhorse-1-1">
-    Alibaba text, image, and 9-reference video at 720p/1080p.
-  </Card>
-  <Card title="Vidu Q4" icon="video" href="/models/vidu-q4">
-    Image and 15-reference video from 540p up to 4K.
-  </Card>
-  <Card title="Vidu Q3 Pro" icon="video" href="/models/vidu-q3-pro">
-    1–16s text and first/last-frame video with native audio.
-  </Card>
-  <Card title="Vidu Q3 Turbo" icon="bolt" href="/models/vidu-q3-turbo">
-    Fast, economical 540p/720p/1080p Vidu Q3 video.
-  </Card>
-  <Card title="FLUX.3 Video" icon="sparkles" href="/models/flux-3-video">
-    Black Forest Labs Draft, HD, and FHD video up to 20 seconds.
-  </Card>
-  <Card title="LTX 2.5 Pro" icon="film" href="/models/ltx-2-5-pro">
-    Lightricks 720p/1080p video with native audio up to 50 fps.
-  </Card>
-  <Card title="LTX 2.5 Fast" icon="bolt" href="/models/ltx-2-5-fast">
-    Text, image, and audio-to-video up to 1440p and 20 seconds.
-  </Card>
-  <Card title="Magi-2" icon="wand-magic-sparkles" href="/models/magi-2">
-    Sand.ai 1080p long-form video from 4 to 30 seconds.
-  </Card>
-  <Card title="SkyReels V4" icon="clapperboard" href="/models/skyreels-v4">
-    Skywork Fast and Standard narrative video up to 1080p.
-  </Card>
-  <Card title="Muse Video" icon="feather" href="/models/muse-video">
-    Ultra-budget 720p video with audio at 5 credits/s.
-  </Card>
-</CardGroup>
+## Image models
 
-## Audio Generation
+| Model | Maker | Description |
+| --- | --- | --- |
+| [Nano Banana 2.1](/models/nano-banana-2-1) | Google | Google multi-reference editing (up to 14 images) at 1K/2K/4K from 19 credits. |
+| [Nano Banana 2](/models/nano-banana-2) | Google | Up to 14 references with 1K/2K/4K output. |
+| [Nano Banana 2 Lite](/models/nano-banana-2-lite) | Google | Budget generation at a fixed 24 credits. |
+| [Nano Banana Pro](/models/nano-banana-pro) | Google | High-detail Google generation up to 4K. |
+| [Nano Banana](/models/nano-banana) | Google | Google-powered smart mode generation. |
+| [Imagen 4](/models/imagen-4) | Google | Google Imagen 4 in Fast, Standard, and Ultra variants. |
+| [GPT Image 2.6](/models/gpt-image-2-6) | OpenAI | OpenAI flagship 1K/2K/4K generation and 16-reference editing. |
+| [GPT Image 2.5](/models/gpt-image-2-5) | OpenAI | OpenAI Flare and Sunburst 1K/2K/4K generation and editing. |
+| [GPT Image 2](/models/gpt-image-2) | OpenAI | OpenAI generation and editing at 1K/2K/4K starting at 9 credits. |
+| [Grok Imagine Image 2.0](/models/grok-imagine-image-2) | xAI | xAI generation and 5-reference editing at 29 credits. |
+| [Midjourney](/models/midjourney) | Midjourney | Midjourney V8.2–V5.1 and Niji 8/7/6 four-image grids. |
+| [FLUX.3](/models/flux-3-image) | Black Forest Labs | Black Forest Labs flagship from 768sq to 4K with grounding. |
+| [FLUX.3 Klein](/models/flux-3-klein) | Black Forest Labs | Fast, low-cost FLUX.3 companion starting at 10 credits. |
+| [FLUX.2 Max](/models/flux-2-max) | Black Forest Labs | Studio-grade 1MP–4MP generation with up to 8 references. |
+| [Seedream 5.5](/models/seedream-5-5) | ByteDance | ByteDance flagship up to 3K with transparent PNG backgrounds. |
+| [Seedream 5.0 Pro](/models/seedream-5-pro) | ByteDance | ByteDance text-rich generation and single-reference editing. |
+| [Seedream 5.0 Lite](/models/seedream-5-lite) | ByteDance | Flat 44-credit 2K/3K/4K generation with up to 14 references. |
+| [Seedream 5.0 Flash](/models/seedream-5-flash) | ByteDance | Low-latency 1K/1.5K/2K generation at a flat 25 credits. |
+| [Seedream 4.0 & 4.5](/models/seedream) | ByteDance | Multi-image fusion and batch generation up to 4K. |
+| [Qwen Image 3.0 Pro](/models/qwen-image-3-0-pro) | Alibaba | Alibaba flagship bilingual typography and packaging design. |
+| [Qwen Image 3.0](/models/qwen-image-3-0) | Alibaba | Bilingual text rendering and editing at a flat 30 credits. |
+| [Qwen Image 2.0](/models/qwen-image-2) | Alibaba | Qwen Image 2.0 and 2.0 Pro at 1K/2K. |
+| [Wan 2.7 Image Pro](/models/wan-2-7-image-pro) | Alibaba | Alibaba 1K/2K/4K generation with optional thinking mode. |
+| [Wan 2.7 Image](/models/wan-2-7-image) | Alibaba | Cinematic 1K/2K generation and 9-reference editing at 34 credits. |
+| [Z-Image Turbo](/models/z-image-turbo) | Alibaba | Distilled ultra-fast text-to-image at 6 credits. |
+| [Ideogram V3](/models/ideogram-v3) | Ideogram | Graphic design, typography, remix, and masked editing. |
+| [Ideogram Character](/models/ideogram-character) | Ideogram | Consistent character scenes from a single portrait reference. |
+| [Recraft Remove Background](/models/recraft-remove-background) | Recraft | Promptless clean foreground isolation at 8 credits. |
+| [Recraft Crisp Upscale](/models/recraft-crisp-upscale) | Recraft | Promptless sharp image upscaling at 4 credits. |
+| [Kling v4 Image](/models/kling-v4-image) | Kuaishou Kling | Kuaishou ultra-high-res 2K, 4K, and 8K generation. |
+| [MiniMax H3 Image](/models/minimax-h3-image) | MiniMax | Up to 16 references and 4K output starting at 14 credits. |
+| [Hunyuan Image 3.5](/models/hunyuan-image-3-5) | Tencent | Tencent bilingual 1K/2K/4K generation and editing. |
+| [Muse Image](/models/muse-image) | Muse | Lightweight generation and 9-reference editing at 8 credits. |
 
-Create music with AI.
+## Audio models
 
-<CardGroup cols={3}>
-  <Card title="Suno" icon="music" href="/models/suno">
-    Songs, sound effects, extensions, covers, stems, and lyrics through 33 music actions.
-  </Card>
-</CardGroup>
-
-## API Reference
-
-<Card
-  title="Endpoint Examples"
-  icon="terminal"
-  href="/api-reference/endpoint/submit-veo3"
->
-  View detailed API endpoint documentation with request/response examples.
-</Card>
+| Model | Maker | Description |
+| --- | --- | --- |
+| [Suno](/models/suno) | Suno | Songs, sound effects, extensions, covers, stems, and lyrics through 33 music actions. |

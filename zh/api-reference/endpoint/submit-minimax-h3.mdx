@@ -8,17 +8,4 @@ openapi: "POST /api/v1/task/submit/minimax-h3"
 
 `prompt` 必填（1–5,000 个字符）。只传 `prompt` 为文生视频；加 `first_frame_image`（可选 `last_frame_image`）为图生视频；加最多 9 张 `reference_image_urls` 和最多 3 段 `reference_audio_urls` 为参考生视频。首尾帧与参考素材不能混用。`resolution` 为 `480p`、`768p`（默认）、`1080p` 或 `2k`；`duration` 为 4–30 秒（默认 6），`2k` 最长 15 秒。`priority: true` 走更快的优先通道，价格为 2 倍。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/minimax-h3 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "日出时分，海浪漫过火山黑沙滩，海鸟在鸣叫",
-    "aspect_ratio": "16:9",
-    "resolution": "1080p",
-    "duration": 20
-  }'
-```
-
 网关按秒计费（含立体声音频）：480p = 17、768p = 25、1080p = 39、2k = 42 积分/秒。超过 15 秒和 `priority: true` 各使单价翻倍；前 5 张以外的参考图每张 14 积分，同样乘以倍数。具体积分以 `/pricing` 为准。

@@ -636,6 +636,45 @@ for (const relativePath of [
   }
 }
 
+// The home page model directory links every model guide in the navigation
+// exactly once, in both locales.
+for (const language of docsNavigation.navigation.languages) {
+  const prefix = language.language === "en" ? "" : `${language.language}/`;
+  const guidePages = [];
+  const collect = (node) => {
+    if (typeof node === "string") {
+      if (node.startsWith(`${prefix}models/`)) guidePages.push(node);
+      return;
+    }
+    for (const child of [
+      ...(node.tabs ?? []),
+      ...(node.groups ?? []),
+      ...(node.pages ?? []),
+    ]) {
+      collect(child);
+    }
+  };
+  collect(language);
+  const relativePath = `${prefix}index.mdx`;
+  const page = await readFile(`${root}/${relativePath}`, "utf8");
+  const linked = [
+    ...page.matchAll(/^\| \[[^\]]+\]\(\/((?:[a-z]{2}\/)?models\/[^)]+)\) \|/gm),
+  ].map((match) => match[1]);
+  for (const guide of guidePages) {
+    assert.equal(
+      linked.filter((listed) => listed === guide).length,
+      1,
+      `${relativePath} must link ${guide} exactly once`,
+    );
+  }
+  for (const listed of linked) {
+    assert.ok(
+      guidePages.includes(listed),
+      `${relativePath} links ${listed}, which is not a model guide in docs.json`,
+    );
+  }
+}
+
 console.log(
   `OpenAPI contract verified: ${publicModelKeys.length} public model schemas, ${frontmatterOperations} endpoint bindings, and ${jsonBlocks} JSON examples.`,
 );

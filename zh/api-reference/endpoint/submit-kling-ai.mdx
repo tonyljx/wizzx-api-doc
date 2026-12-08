@@ -8,20 +8,6 @@ openapi: "POST /api/v1/task/submit/kling-ai"
 
 `prompt`、`type`、`quality_mode` 和 `duration` 必填。`image-to-video` 必须在 `image_urls` 中传入恰好一个 URL；`text-to-video` 必须省略该字段。
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-ai \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "主角在森林中漫步",
-    "type": "text-to-video",
-    "quality_mode": "pro",
-    "duration": 5,
-    "model_name": "kling-v2-1-master"
-  }'
-```
-
 <Note>
   有效的 Master Key 是 `kling-v2-1-master`，后端不接受 `kling-v2-master`。`aspect_ratio` 和 `sound` 仅用于 `kling-v2-6`。图生视频时，`image_tail`、遮罩和 `camera_control` 互斥。
 </Note>

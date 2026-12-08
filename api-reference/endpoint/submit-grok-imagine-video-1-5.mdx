@@ -8,17 +8,4 @@ openapi: "POST /api/v1/task/submit/grok-imagine-video-1.5"
 
 `prompt` is required. Omit image inputs for text-to-video, pass `first_frame_image` (and optional `last_frame_image`) for frame-guided video, or pass 1–7 public HTTP(S) `image_urls` for reference image-to-video (`first_frame_image`/`last_frame_image` and `image_urls` are mutually exclusive). `resolution` supports `480p`, `720p` (default), or `1080p` (`1080p` accepts only pure text-to-video or `first_frame_image` alone), and `duration` is 6–15 seconds (default 6).
 
-```bash
-curl --fail-with-body --silent --show-error \
-  -X POST https://api.wizzx.ai/api/v1/task/submit/grok-imagine-video-1.5 \
-  -H "Authorization: Bearer <api_key>" \
-  -H "Content-Type: application/json" \
-  --data '{
-    "prompt": "Waves crash against a lighthouse at golden hour",
-    "aspect_ratio": "16:9",
-    "resolution": "1080p",
-    "duration": 6
-  }'
-```
-
 The gateway charges per second: 480p = 20, 720p = 37, 1080p = 68 credits. Input images are not billed separately. Read `/pricing` for the current amount.

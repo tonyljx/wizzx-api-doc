@@ -22,190 +22,201 @@
                 "pages": ["index", "introduction"]
               },
               {
+                "group": "Model guides",
+                "pages": [
+                  {
+                    "group": "Video Generation",
+                    "icon": "video",
+                    "pages": [
+                      {
+                        "group": "Google",
+                        "pages": [
+                          "models/veo-3-1",
+                          "models/gemini-omni-flash",
+                          "models/gemini-omni-1-2-flash",
+                          "models/gemini-omni-video"
+                        ]
+                      },
+                      {
+                        "group": "ByteDance",
+                        "pages": [
+                          "models/seedance-2-5",
+                          "models/seedance-2-5-flash",
+                          "models/seedance-2-0",
+                          "models/seedance-2-0-fast",
+                          "models/seedance-2-0-mini",
+                          "models/seedance-pro-fast"
+                        ]
+                      },
+                      {
+                        "group": "Kuaishou Kling",
+                        "pages": [
+                          "models/kling-v4",
+                          "models/kling-v4-flash",
+                          "models/kling-video-o1",
+                          "models/kling-v3",
+                          "models/kling-v3-omni",
+                          "models/kling-ai"
+                        ]
+                      },
+                      {
+                        "group": "PixVerse",
+                        "pages": [
+                          "models/pixverse-v6-max",
+                          "models/pixverse-v6"
+                        ]
+                      },
+                      {
+                        "group": "xAI",
+                        "pages": ["models/grok-imagine-video-1-5"]
+                      },
+                      {
+                        "group": "MiniMax",
+                        "pages": ["models/minimax-h3", "models/hailuo-2-3"]
+                      },
+                      {
+                        "group": "Alibaba",
+                        "pages": [
+                          "models/wan-3-0",
+                          "models/wan-3-0-prime",
+                          "models/wan-2-7",
+                          "models/wan-2-6-flash",
+                          "models/wan-2-2-speech-to-video",
+                          "models/happyhorse-1-1"
+                        ]
+                      },
+                      {
+                        "group": "Vidu",
+                        "pages": [
+                          "models/vidu-q4",
+                          "models/vidu-q3-pro",
+                          "models/vidu-q3-turbo"
+                        ]
+                      },
+                      {
+                        "group": "Black Forest Labs",
+                        "pages": ["models/flux-3-video"]
+                      },
+                      {
+                        "group": "Lightricks",
+                        "pages": ["models/ltx-2-5-pro", "models/ltx-2-5-fast"]
+                      },
+                      {
+                        "group": "Sand.ai",
+                        "pages": ["models/magi-2"]
+                      },
+                      {
+                        "group": "Skywork",
+                        "pages": ["models/skyreels-v4"]
+                      },
+                      {
+                        "group": "Muse",
+                        "pages": ["models/muse-video"]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Image Generation",
+                    "icon": "image",
+                    "pages": [
+                      {
+                        "group": "Google",
+                        "pages": [
+                          "models/nano-banana-2-1",
+                          "models/nano-banana-2",
+                          "models/nano-banana-2-lite",
+                          "models/nano-banana-pro",
+                          "models/nano-banana",
+                          "models/imagen-4"
+                        ]
+                      },
+                      {
+                        "group": "OpenAI",
+                        "pages": [
+                          "models/gpt-image-2-6",
+                          "models/gpt-image-2-5",
+                          "models/gpt-image-2"
+                        ]
+                      },
+                      {
+                        "group": "xAI",
+                        "pages": ["models/grok-imagine-image-2"]
+                      },
+                      {
+                        "group": "Midjourney",
+                        "pages": ["models/midjourney"]
+                      },
+                      {
+                        "group": "Black Forest Labs",
+                        "pages": [
+                          "models/flux-3-image",
+                          "models/flux-3-klein",
+                          "models/flux-2-max"
+                        ]
+                      },
+                      {
+                        "group": "ByteDance",
+                        "pages": [
+                          "models/seedream-5-5",
+                          "models/seedream-5-pro",
+                          "models/seedream-5-lite",
+                          "models/seedream-5-flash",
+                          "models/seedream"
+                        ]
+                      },
+                      {
+                        "group": "Alibaba",
+                        "pages": [
+                          "models/qwen-image-3-0-pro",
+                          "models/qwen-image-3-0",
+                          "models/qwen-image-2",
+                          "models/wan-2-7-image-pro",
+                          "models/wan-2-7-image",
+                          "models/z-image-turbo"
+                        ]
+                      },
+                      {
+                        "group": "Ideogram",
+                        "pages": [
+                          "models/ideogram-v3",
+                          "models/ideogram-character"
+                        ]
+                      },
+                      {
+                        "group": "Recraft",
+                        "pages": [
+                          "models/recraft-remove-background",
+                          "models/recraft-crisp-upscale"
+                        ]
+                      },
+                      {
+                        "group": "Kuaishou Kling",
+                        "pages": ["models/kling-v4-image"]
+                      },
+                      {
+                        "group": "MiniMax",
+                        "pages": ["models/minimax-h3-image"]
+                      },
+                      {
+                        "group": "Tencent",
+                        "pages": ["models/hunyuan-image-3-5"]
+                      },
+                      {
+                        "group": "Muse",
+                        "pages": ["models/muse-image"]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Audio Generation",
+                    "icon": "music",
+                    "pages": ["models/suno"]
+                  }
+                ]
+              },
+              {
                 "group": "Agent integrations",
                 "pages": ["ai-tools/media-generation-agents"]
-              },
-              {
-                "group": "Video Generation",
-                "pages": [
-                  {
-                    "group": "Google",
-                    "pages": [
-                      "models/veo-3-1",
-                      "models/gemini-omni-flash",
-                      "models/gemini-omni-1-2-flash",
-                      "models/gemini-omni-video"
-                    ]
-                  },
-                  {
-                    "group": "ByteDance",
-                    "pages": [
-                      "models/seedance-2-5",
-                      "models/seedance-2-5-flash",
-                      "models/seedance-2-0",
-                      "models/seedance-2-0-fast",
-                      "models/seedance-2-0-mini",
-                      "models/seedance-pro-fast"
-                    ]
-                  },
-                  {
-                    "group": "Kuaishou Kling",
-                    "pages": [
-                      "models/kling-v4",
-                      "models/kling-v4-flash",
-                      "models/kling-video-o1",
-                      "models/kling-v3",
-                      "models/kling-v3-omni",
-                      "models/kling-ai"
-                    ]
-                  },
-                  {
-                    "group": "PixVerse",
-                    "pages": ["models/pixverse-v6-max", "models/pixverse-v6"]
-                  },
-                  {
-                    "group": "xAI",
-                    "pages": ["models/grok-imagine-video-1-5"]
-                  },
-                  {
-                    "group": "MiniMax",
-                    "pages": ["models/minimax-h3", "models/hailuo-2-3"]
-                  },
-                  {
-                    "group": "Alibaba",
-                    "pages": [
-                      "models/wan-3-0",
-                      "models/wan-3-0-prime",
-                      "models/wan-2-7",
-                      "models/wan-2-6-flash",
-                      "models/wan-2-2-speech-to-video",
-                      "models/happyhorse-1-1"
-                    ]
-                  },
-                  {
-                    "group": "Vidu",
-                    "pages": [
-                      "models/vidu-q4",
-                      "models/vidu-q3-pro",
-                      "models/vidu-q3-turbo"
-                    ]
-                  },
-                  {
-                    "group": "Black Forest Labs",
-                    "pages": ["models/flux-3-video"]
-                  },
-                  {
-                    "group": "Lightricks",
-                    "pages": ["models/ltx-2-5-pro", "models/ltx-2-5-fast"]
-                  },
-                  {
-                    "group": "Sand.ai",
-                    "pages": ["models/magi-2"]
-                  },
-                  {
-                    "group": "Skywork",
-                    "pages": ["models/skyreels-v4"]
-                  },
-                  {
-                    "group": "Muse",
-                    "pages": ["models/muse-video"]
-                  }
-                ]
-              },
-              {
-                "group": "Image Generation",
-                "pages": [
-                  {
-                    "group": "Google",
-                    "pages": [
-                      "models/nano-banana-2-1",
-                      "models/nano-banana-2",
-                      "models/nano-banana-2-lite",
-                      "models/nano-banana-pro",
-                      "models/nano-banana",
-                      "models/imagen-4"
-                    ]
-                  },
-                  {
-                    "group": "OpenAI",
-                    "pages": [
-                      "models/gpt-image-2-6",
-                      "models/gpt-image-2-5",
-                      "models/gpt-image-2"
-                    ]
-                  },
-                  {
-                    "group": "xAI",
-                    "pages": ["models/grok-imagine-image-2"]
-                  },
-                  {
-                    "group": "Midjourney",
-                    "pages": ["models/midjourney"]
-                  },
-                  {
-                    "group": "Black Forest Labs",
-                    "pages": [
-                      "models/flux-3-image",
-                      "models/flux-3-klein",
-                      "models/flux-2-max"
-                    ]
-                  },
-                  {
-                    "group": "ByteDance",
-                    "pages": [
-                      "models/seedream-5-5",
-                      "models/seedream-5-pro",
-                      "models/seedream-5-lite",
-                      "models/seedream-5-flash",
-                      "models/seedream"
-                    ]
-                  },
-                  {
-                    "group": "Alibaba",
-                    "pages": [
-                      "models/qwen-image-3-0-pro",
-                      "models/qwen-image-3-0",
-                      "models/qwen-image-2",
-                      "models/wan-2-7-image-pro",
-                      "models/wan-2-7-image",
-                      "models/z-image-turbo"
-                    ]
-                  },
-                  {
-                    "group": "Ideogram",
-                    "pages": [
-                      "models/ideogram-v3",
-                      "models/ideogram-character"
-                    ]
-                  },
-                  {
-                    "group": "Recraft",
-                    "pages": [
-                      "models/recraft-remove-background",
-                      "models/recraft-crisp-upscale"
-                    ]
-                  },
-                  {
-                    "group": "Kuaishou Kling",
-                    "pages": ["models/kling-v4-image"]
-                  },
-                  {
-                    "group": "MiniMax",
-                    "pages": ["models/minimax-h3-image"]
-                  },
-                  {
-                    "group": "Tencent",
-                    "pages": ["models/hunyuan-image-3-5"]
-                  },
-                  {
-                    "group": "Muse",
-                    "pages": ["models/muse-image"]
-                  }
-                ]
-              },
-              {
-                "group": "Audio Generation",
-                "pages": ["models/suno"]
               }
             ]
           },
@@ -230,6 +241,7 @@
               },
               {
                 "group": "Video Generation",
+                "icon": "video",
                 "pages": [
                   {
                     "group": "Google",
@@ -328,6 +340,7 @@
               },
               {
                 "group": "Image Generation",
+                "icon": "image",
                 "pages": [
                   {
                     "group": "Google",
@@ -427,6 +440,7 @@
               },
               {
                 "group": "Audio Generation",
+                "icon": "music",
                 "pages": [
                   "api-reference/endpoint/submit-music",
                   "api-reference/endpoint/submit-suno"
@@ -446,205 +460,245 @@
       },
       {
         "language": "zh",
+        "banner": {
+          "content": "新用户赠送 200 免费试用积分：在 [Wizzx Playground](https://wizzx.ai/zh/model) 体验 70+ 款 AI 模型，或[立即获取 API Key](https://wizzx.ai/zh/dashboard/api-keys)。",
+          "dismissible": true
+        },
+        "navbar": {
+          "links": [
+            {
+              "label": "模型",
+              "href": "https://wizzx.ai/zh/model"
+            },
+            {
+              "label": "价格",
+              "href": "https://wizzx.ai/zh/pricing"
+            },
+            {
+              "label": "Playground",
+              "href": "https://wizzx.ai/zh/playground"
+            },
+            {
+              "label": "联系支持",
+              "href": "mailto:support@wizzx.ai"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "获取 API Key",
+            "href": "https://wizzx.ai/zh/dashboard/api-keys"
+          }
+        },
         "tabs": [
           {
             "tab": "指南",
             "groups": [
               {
-                "group": "快速开始",
+                "group": "开始使用",
                 "pages": ["zh/index", "zh/introduction"]
+              },
+              {
+                "group": "模型指南",
+                "pages": [
+                  {
+                    "group": "视频生成",
+                    "icon": "video",
+                    "pages": [
+                      {
+                        "group": "Google",
+                        "pages": [
+                          "zh/models/veo-3-1",
+                          "zh/models/gemini-omni-flash",
+                          "zh/models/gemini-omni-1-2-flash",
+                          "zh/models/gemini-omni-video"
+                        ]
+                      },
+                      {
+                        "group": "字节跳动",
+                        "pages": [
+                          "zh/models/seedance-2-5",
+                          "zh/models/seedance-2-5-flash",
+                          "zh/models/seedance-2-0",
+                          "zh/models/seedance-2-0-fast",
+                          "zh/models/seedance-2-0-mini",
+                          "zh/models/seedance-pro-fast"
+                        ]
+                      },
+                      {
+                        "group": "快手可灵",
+                        "pages": [
+                          "zh/models/kling-v4",
+                          "zh/models/kling-v4-flash",
+                          "zh/models/kling-video-o1",
+                          "zh/models/kling-v3",
+                          "zh/models/kling-v3-omni",
+                          "zh/models/kling-ai"
+                        ]
+                      },
+                      {
+                        "group": "PixVerse",
+                        "pages": [
+                          "zh/models/pixverse-v6-max",
+                          "zh/models/pixverse-v6"
+                        ]
+                      },
+                      {
+                        "group": "xAI",
+                        "pages": ["zh/models/grok-imagine-video-1-5"]
+                      },
+                      {
+                        "group": "MiniMax",
+                        "pages": [
+                          "zh/models/minimax-h3",
+                          "zh/models/hailuo-2-3"
+                        ]
+                      },
+                      {
+                        "group": "阿里巴巴",
+                        "pages": [
+                          "zh/models/wan-3-0",
+                          "zh/models/wan-3-0-prime",
+                          "zh/models/wan-2-7",
+                          "zh/models/wan-2-6-flash",
+                          "zh/models/wan-2-2-speech-to-video",
+                          "zh/models/happyhorse-1-1"
+                        ]
+                      },
+                      {
+                        "group": "Vidu",
+                        "pages": [
+                          "zh/models/vidu-q4",
+                          "zh/models/vidu-q3-pro",
+                          "zh/models/vidu-q3-turbo"
+                        ]
+                      },
+                      {
+                        "group": "Black Forest Labs",
+                        "pages": ["zh/models/flux-3-video"]
+                      },
+                      {
+                        "group": "Lightricks",
+                        "pages": [
+                          "zh/models/ltx-2-5-pro",
+                          "zh/models/ltx-2-5-fast"
+                        ]
+                      },
+                      {
+                        "group": "Sand.ai",
+                        "pages": ["zh/models/magi-2"]
+                      },
+                      {
+                        "group": "Skywork",
+                        "pages": ["zh/models/skyreels-v4"]
+                      },
+                      {
+                        "group": "Muse",
+                        "pages": ["zh/models/muse-video"]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "图像生成",
+                    "icon": "image",
+                    "pages": [
+                      {
+                        "group": "Google",
+                        "pages": [
+                          "zh/models/nano-banana-2-1",
+                          "zh/models/nano-banana-2",
+                          "zh/models/nano-banana-2-lite",
+                          "zh/models/nano-banana-pro",
+                          "zh/models/nano-banana",
+                          "zh/models/imagen-4"
+                        ]
+                      },
+                      {
+                        "group": "OpenAI",
+                        "pages": [
+                          "zh/models/gpt-image-2-6",
+                          "zh/models/gpt-image-2-5",
+                          "zh/models/gpt-image-2"
+                        ]
+                      },
+                      {
+                        "group": "xAI",
+                        "pages": ["zh/models/grok-imagine-image-2"]
+                      },
+                      {
+                        "group": "Midjourney",
+                        "pages": ["zh/models/midjourney"]
+                      },
+                      {
+                        "group": "Black Forest Labs",
+                        "pages": [
+                          "zh/models/flux-3-image",
+                          "zh/models/flux-3-klein",
+                          "zh/models/flux-2-max"
+                        ]
+                      },
+                      {
+                        "group": "字节跳动",
+                        "pages": [
+                          "zh/models/seedream-5-5",
+                          "zh/models/seedream-5-pro",
+                          "zh/models/seedream-5-lite",
+                          "zh/models/seedream-5-flash",
+                          "zh/models/seedream"
+                        ]
+                      },
+                      {
+                        "group": "阿里巴巴",
+                        "pages": [
+                          "zh/models/qwen-image-3-0-pro",
+                          "zh/models/qwen-image-3-0",
+                          "zh/models/qwen-image-2",
+                          "zh/models/wan-2-7-image-pro",
+                          "zh/models/wan-2-7-image",
+                          "zh/models/z-image-turbo"
+                        ]
+                      },
+                      {
+                        "group": "Ideogram",
+                        "pages": [
+                          "zh/models/ideogram-v3",
+                          "zh/models/ideogram-character"
+                        ]
+                      },
+                      {
+                        "group": "Recraft",
+                        "pages": [
+                          "zh/models/recraft-remove-background",
+                          "zh/models/recraft-crisp-upscale"
+                        ]
+                      },
+                      {
+                        "group": "快手可灵",
+                        "pages": ["zh/models/kling-v4-image"]
+                      },
+                      {
+                        "group": "MiniMax",
+                        "pages": ["zh/models/minimax-h3-image"]
+                      },
+                      {
+                        "group": "腾讯",
+                        "pages": ["zh/models/hunyuan-image-3-5"]
+                      },
+                      {
+                        "group": "Muse",
+                        "pages": ["zh/models/muse-image"]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "音频生成",
+                    "icon": "music",
+                    "pages": ["zh/models/suno"]
+                  }
+                ]
               },
               {
                 "group": "智能体集成",
                 "pages": ["zh/ai-tools/media-generation-agents"]
-              },
-              {
-                "group": "视频生成",
-                "pages": [
-                  {
-                    "group": "Google",
-                    "pages": [
-                      "zh/models/veo-3-1",
-                      "zh/models/gemini-omni-flash",
-                      "zh/models/gemini-omni-1-2-flash",
-                      "zh/models/gemini-omni-video"
-                    ]
-                  },
-                  {
-                    "group": "字节跳动",
-                    "pages": [
-                      "zh/models/seedance-2-5",
-                      "zh/models/seedance-2-5-flash",
-                      "zh/models/seedance-2-0",
-                      "zh/models/seedance-2-0-fast",
-                      "zh/models/seedance-2-0-mini",
-                      "zh/models/seedance-pro-fast"
-                    ]
-                  },
-                  {
-                    "group": "快手可灵",
-                    "pages": [
-                      "zh/models/kling-v4",
-                      "zh/models/kling-v4-flash",
-                      "zh/models/kling-video-o1",
-                      "zh/models/kling-v3",
-                      "zh/models/kling-v3-omni",
-                      "zh/models/kling-ai"
-                    ]
-                  },
-                  {
-                    "group": "PixVerse",
-                    "pages": [
-                      "zh/models/pixverse-v6-max",
-                      "zh/models/pixverse-v6"
-                    ]
-                  },
-                  {
-                    "group": "xAI",
-                    "pages": ["zh/models/grok-imagine-video-1-5"]
-                  },
-                  {
-                    "group": "MiniMax",
-                    "pages": ["zh/models/minimax-h3", "zh/models/hailuo-2-3"]
-                  },
-                  {
-                    "group": "阿里巴巴",
-                    "pages": [
-                      "zh/models/wan-3-0",
-                      "zh/models/wan-3-0-prime",
-                      "zh/models/wan-2-7",
-                      "zh/models/wan-2-6-flash",
-                      "zh/models/wan-2-2-speech-to-video",
-                      "zh/models/happyhorse-1-1"
-                    ]
-                  },
-                  {
-                    "group": "Vidu",
-                    "pages": [
-                      "zh/models/vidu-q4",
-                      "zh/models/vidu-q3-pro",
-                      "zh/models/vidu-q3-turbo"
-                    ]
-                  },
-                  {
-                    "group": "Black Forest Labs",
-                    "pages": ["zh/models/flux-3-video"]
-                  },
-                  {
-                    "group": "Lightricks",
-                    "pages": [
-                      "zh/models/ltx-2-5-pro",
-                      "zh/models/ltx-2-5-fast"
-                    ]
-                  },
-                  {
-                    "group": "Sand.ai",
-                    "pages": ["zh/models/magi-2"]
-                  },
-                  {
-                    "group": "Skywork",
-                    "pages": ["zh/models/skyreels-v4"]
-                  },
-                  {
-                    "group": "Muse",
-                    "pages": ["zh/models/muse-video"]
-                  }
-                ]
-              },
-              {
-                "group": "图像生成",
-                "pages": [
-                  {
-                    "group": "Google",
-                    "pages": [
-                      "zh/models/nano-banana-2-1",
-                      "zh/models/nano-banana-2",
-                      "zh/models/nano-banana-2-lite",
-                      "zh/models/nano-banana-pro",
-                      "zh/models/nano-banana",
-                      "zh/models/imagen-4"
-                    ]
-                  },
-                  {
-                    "group": "OpenAI",
-                    "pages": [
-                      "zh/models/gpt-image-2-6",
-                      "zh/models/gpt-image-2-5",
-                      "zh/models/gpt-image-2"
-                    ]
-                  },
-                  {
-                    "group": "xAI",
-                    "pages": ["zh/models/grok-imagine-image-2"]
-                  },
-                  {
-                    "group": "Midjourney",
-                    "pages": ["zh/models/midjourney"]
-                  },
-                  {
-                    "group": "Black Forest Labs",
-                    "pages": [
-                      "zh/models/flux-3-image",
-                      "zh/models/flux-3-klein",
-                      "zh/models/flux-2-max"
-                    ]
-                  },
-                  {
-                    "group": "字节跳动",
-                    "pages": [
-                      "zh/models/seedream-5-5",
-                      "zh/models/seedream-5-pro",
-                      "zh/models/seedream-5-lite",
-                      "zh/models/seedream-5-flash",
-                      "zh/models/seedream"
-                    ]
-                  },
-                  {
-                    "group": "阿里巴巴",
-                    "pages": [
-                      "zh/models/qwen-image-3-0-pro",
-                      "zh/models/qwen-image-3-0",
-                      "zh/models/qwen-image-2",
-                      "zh/models/wan-2-7-image-pro",
-                      "zh/models/wan-2-7-image",
-                      "zh/models/z-image-turbo"
-                    ]
-                  },
-                  {
-                    "group": "Ideogram",
-                    "pages": [
-                      "zh/models/ideogram-v3",
-                      "zh/models/ideogram-character"
-                    ]
-                  },
-                  {
-                    "group": "Recraft",
-                    "pages": [
-                      "zh/models/recraft-remove-background",
-                      "zh/models/recraft-crisp-upscale"
-                    ]
-                  },
-                  {
-                    "group": "快手可灵",
-                    "pages": ["zh/models/kling-v4-image"]
-                  },
-                  {
-                    "group": "MiniMax",
-                    "pages": ["zh/models/minimax-h3-image"]
-                  },
-                  {
-                    "group": "腾讯",
-                    "pages": ["zh/models/hunyuan-image-3-5"]
-                  },
-                  {
-                    "group": "Muse",
-                    "pages": ["zh/models/muse-image"]
-                  }
-                ]
-              },
-              {
-                "group": "音频生成",
-                "pages": ["zh/models/suno"]
               }
             ]
           },
@@ -669,6 +723,7 @@
               },
               {
                 "group": "视频生成",
+                "icon": "video",
                 "pages": [
                   {
                     "group": "Google",
@@ -767,6 +822,7 @@
               },
               {
                 "group": "图像生成",
+                "icon": "image",
                 "pages": [
                   {
                     "group": "Google",
@@ -868,6 +924,7 @@
               },
               {
                 "group": "音频生成",
+                "icon": "music",
                 "pages": [
                   "zh/api-reference/endpoint/submit-music",
                   "zh/api-reference/endpoint/submit-suno"

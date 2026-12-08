@@ -1,0 +1,56 @@
+---
+title: "Rate limits"
+description: "Per-account request limits for task submission, status polling, and other API calls, the X-RateLimit headers, and how to handle 429"
+---
+
+## Limits
+
+Limits are counted per account, per second. All API keys on the same account share them, and each endpoint group below has its own counter.
+
+| Endpoint group | Requests | Limit |
+| --- | --- | --- |
+| Task submission | `POST /api/v1/task/submit/{model_key}` | 3 per second |
+| Music submission | `POST /api/v1/music/{action}` | 3 per second |
+| Task status | `GET /api/v1/task/{task_id}`, `GET /api/v1/task/status`, `POST /api/v1/task/status` | 10 per second |
+| Other authenticated endpoints | For example `GET /api/v1/credits/balance` | 5 per second |
+
+The task submission limit is shared by all models: it allows three submits per second in total, not three per model.
+
+The public catalog endpoints (`GET /pricing`, `GET /v1/models`, `GET /pricing/metrics`) need no API key and are not counted against these limits.
+
+## Rate-limit headers
+
+Responses to requests made with an API key report the counter for that endpoint group:
+
+| Header | Meaning |
+| --- | --- |
+| `X-RateLimit-Limit` | Requests allowed per second for this endpoint group |
+| `X-RateLimit-Remaining` | Requests left in the current window |
+| `X-RateLimit-Reset` | Unix time, in seconds, when the current window resets |
+
+## Handling 429
+
+A request over the limit is rejected before it reaches the model, so it is not billed and creates no task. The response is HTTP `429` with the `rate_limit_exceeded` code. The wait time is in the `retry_after` field and in the `Retry-After` and `X-Retry-After` headers, all in seconds:
+
+```json
+{
+  "error": {
+    "message": "Rate limit exceeded. You are sending requests too quickly. Retry after 1 seconds.",
+    "type": "rate_limit_error",
+    "param": null,
+    "code": "rate_limit_exceeded"
+  },
+  "request_id": "7d1f0c52-3b8e-4f7a-9a61-2c4e8b9d0f13",
+  "retry_after": 1
+}
+```
+
+To stay within the limits:
+
+- **Wait, then retry once.** Sleep for `retry_after` seconds and resend the same request. Keep the same `Idempotency-Key` on a retried submit so the retry is not billed twice.
+- **Queue bursts on your side.** When you have many tasks to create, send at most three submits per second instead of firing them all at once.
+- **Poll at an interval.** Checking each task every few seconds is enough. At a 3-second interval, the 10-per-second status limit covers about 30 tasks in progress at the same time.
+
+## Higher limits
+
+If your workload needs more than these limits, email [support@wizzx.ai](mailto:support@wizzx.ai) with your account email and the request rate you expect.

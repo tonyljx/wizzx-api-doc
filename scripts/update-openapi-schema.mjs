@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.4.1",
+  version: "1.4.2",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -2941,12 +2941,204 @@ Object.assign(api.components.schemas, {
   },
 });
 
-const errorResponse = (description) => ({
+// Error examples mirror gin-ai-api pkg/response/errors.go word for word, so
+// every endpoint page shows the exact body each status code returns.
+const exampleRequestId = "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c";
+const errorExample = (summary, type, code, message, param = null, extra = {}) => ({
+  summary,
+  value: {
+    error: { message, type, param, code },
+    request_id: exampleRequestId,
+    ...extra,
+  },
+});
+// Static examples live once in components.examples and are referenced by
+// $ref from every operation, keeping openapi.json small.
+const sharedExampleNames = new Map();
+const shared = (name, example) => {
+  sharedExampleNames.set(example, name);
+  return example;
+};
+const errorExamples = {
+  invalidJson: shared(
+    "InvalidJsonBody",
+    errorExample(
+      "Invalid JSON body",
+      "invalid_request_error",
+      "invalid_json_body",
+      "Could not parse JSON body. Ensure your request body is valid JSON.",
+    ),
+  ),
+  contentPolicy: shared(
+    "ContentPolicyViolation",
+    errorExample(
+      "Prompt rejected by content policy",
+      "invalid_request_error",
+      "content_policy_violation",
+      "Your request was rejected by our content policy. Revise the prompt and try again.",
+    ),
+  ),
+  missingTaskId: shared(
+    "MissingTaskId",
+    errorExample(
+      "Missing task_id",
+      "invalid_request_error",
+      "missing_required_parameter",
+      "Missing required parameter 'task_id'. Include this parameter in your request.",
+      "task_id",
+    ),
+  ),
+  missingApiKey: shared(
+    "MissingApiKey",
+    errorExample(
+      "Missing API key",
+      "authentication_error",
+      "missing_api_key",
+      "Missing API key. Include your API key in the Authorization header using Bearer authentication.",
+    ),
+  ),
+  invalidApiKey: shared(
+    "InvalidApiKey",
+    errorExample(
+      "Invalid API key",
+      "authentication_error",
+      "invalid_api_key",
+      "Invalid API key provided. Ensure the API key is correct and active.",
+    ),
+  ),
+  insufficientCredits: shared(
+    "InsufficientCredits",
+    errorExample(
+      "Insufficient credits",
+      "insufficient_quota",
+      "insufficient_credits",
+      "You have insufficient credits. Your balance is 120 credits, but this request requires 150 credits (30 more needed). Top up at https://wizzx.ai/dashboard/billing to continue.",
+      null,
+      {
+        balance: 120,
+        required: 150,
+        shortfall: 30,
+        billing_url: "https://wizzx.ai/dashboard/billing",
+      },
+    ),
+  ),
+  taskNotFound: shared(
+    "TaskNotFound",
+    errorExample(
+      "Task not found",
+      "not_found_error",
+      "task_not_found",
+      "Task '4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a' not found. Ensure the task ID is correct and the task hasn't expired.",
+    ),
+  ),
+  // The gateway lists the supported actions in Go sort.Strings order.
+  musicActionNotFound: (actionNames) =>
+    errorExample(
+      "Unknown music action",
+      "not_found_error",
+      "music_action_not_found",
+      `Music action 'remix' does not exist. Supported: ${[...actionNames].sort().join(", ")}`,
+    ),
+  idempotencyConflict: shared(
+    "IdempotencyKeyConflict",
+    errorExample(
+      "Key reused with different parameters",
+      "conflict_error",
+      "idempotency_key_conflict",
+      "Idempotency-Key was already used with different request parameters. Use a new Idempotency-Key for each distinct request.",
+    ),
+  ),
+  idempotencyInProgress: shared(
+    "IdempotencyKeyInProgress",
+    errorExample(
+      "Same key still processing",
+      "conflict_error",
+      "idempotency_key_in_progress",
+      "A request with this Idempotency-Key is currently being processed. Wait a moment before retrying.",
+    ),
+  ),
+  bodyTooLarge: shared(
+    "RequestBodyTooLarge",
+    errorExample(
+      "Request body too large",
+      "invalid_request_error",
+      "request_body_too_large",
+      "Request body exceeds the maximum allowed size of 1048576 bytes.",
+    ),
+  ),
+  rateLimited: shared(
+    "RateLimitExceeded",
+    errorExample(
+      "Rate limited",
+      "rate_limit_error",
+      "rate_limit_exceeded",
+      "Rate limit exceeded. You are sending requests too quickly. Retry after 1 seconds.",
+      null,
+      { retry_after: 1 },
+    ),
+  ),
+  internalError: shared(
+    "InternalError",
+    errorExample(
+      "Internal error",
+      "server_error",
+      "internal_error",
+      `The server had an error processing your request. Retry after a brief wait. If the issue persists, contact support with request_id: ${exampleRequestId}`,
+    ),
+  ),
+  moderationUnavailable: shared(
+    "ModerationUnavailable",
+    errorExample(
+      "Content moderation unavailable",
+      "service_unavailable",
+      "moderation_unavailable",
+      "Content moderation is temporarily unavailable. Please retry your request in a moment.",
+    ),
+  ),
+  modelUnavailable: (modelKey) =>
+    errorExample(
+      "Model temporarily unavailable",
+      "service_unavailable",
+      "model_unavailable",
+      `Model '${modelKey}' is temporarily unavailable: no enabled provider instance. Please retry later.`,
+    ),
+  validationFailed: (message) =>
+    errorExample(
+      "Model-specific validation failed",
+      "unprocessable_entity_error",
+      "validation_failed",
+      message,
+    ),
+};
+
+api.components.examples = Object.fromEntries(
+  [...sharedExampleNames].map(([example, name]) => [name, example]),
+);
+
+const errorResponse = (description, examples = []) => ({
   description,
-  content: jsonContent(ref("ErrorResponse")),
+  content: {
+    "application/json": {
+      schema: ref("ErrorResponse"),
+      ...(examples.length
+        ? {
+            examples: Object.fromEntries(
+              examples.map((example) => [
+                example.value.error.code,
+                sharedExampleNames.has(example)
+                  ? {
+                      $ref: `#/components/examples/${sharedExampleNames.get(example)}`,
+                    }
+                  : example,
+              ]),
+            ),
+          }
+        : {}),
+    },
+  },
 });
 const rateLimitResponse = {
-  ...errorResponse("Rate limited"),
+  ...errorResponse("Rate limited", [errorExamples.rateLimited]),
   headers: {
     "Retry-After": {
       description: "Retry delay in seconds (standard HTTP header).",
@@ -2966,23 +3158,44 @@ const idempotencyKeyParameter = {
     "Optional unique key (max 128 chars) to safely deduplicate retries for 24 hours without double-charging.",
   schema: { type: "string", maxLength: 128 },
 };
-const submitResponses = {
+const submitResponsesFor = (modelKey, validationExample) => ({
   200: {
     description: "Task accepted",
     content: jsonContent(ref("TaskSubmitResponse")),
   },
-  400: errorResponse("Malformed JSON or binding validation error"),
-  401: errorResponse("Missing, invalid, or revoked API key"),
-  402: errorResponse("Insufficient credits"),
+  400: errorResponse(
+    "Malformed JSON, binding validation error, or prompt rejected by content policy",
+    [errorExamples.invalidJson, errorExamples.contentPolicy],
+  ),
+  401: errorResponse("Missing, invalid, or revoked API key", [
+    errorExamples.missingApiKey,
+    errorExamples.invalidApiKey,
+  ]),
+  402: errorResponse("Insufficient credits", [
+    errorExamples.insufficientCredits,
+  ]),
   409: errorResponse(
     "Idempotency-Key conflict or concurrent request with the same key in progress",
+    [errorExamples.idempotencyConflict, errorExamples.idempotencyInProgress],
   ),
-  413: errorResponse("Request body exceeds the configured limit"),
-  422: errorResponse("Model-specific validation or safety policy error"),
+  413: errorResponse("Request body exceeds the configured limit", [
+    errorExamples.bodyTooLarge,
+  ]),
+  422: errorResponse(
+    "Model-specific validation error",
+    validationExample
+      ? [errorExamples.validationFailed(validationExample)]
+      : [],
+  ),
   429: rateLimitResponse,
-  500: errorResponse("Internal or upstream submission error"),
-  503: errorResponse("Service or model temporarily unavailable"),
-};
+  500: errorResponse("Internal or upstream submission error", [
+    errorExamples.internalError,
+  ]),
+  503: errorResponse("Service or model temporarily unavailable", [
+    errorExamples.modelUnavailable(modelKey),
+    errorExamples.moderationUnavailable,
+  ]),
+});
 
 const operationIdForModel = (modelKey) =>
   `submit${modelKey
@@ -2991,7 +3204,17 @@ const operationIdForModel = (modelKey) =>
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join("")}Task`;
 
-const submitOperation = ({ modelKey, title, tag, schema, example }) => ({
+// A model may list named request examples (one per input mode). They render
+// as a selector above the request sample; `example` stays the single default.
+const submitOperation = ({
+  modelKey,
+  title,
+  tag,
+  schema,
+  example,
+  examples,
+  validationExample,
+}) => ({
   post: {
     operationId: operationIdForModel(modelKey),
     summary: `Submit ${title} task`,
@@ -3005,11 +3228,15 @@ const submitOperation = ({ modelKey, title, tag, schema, example }) => ({
       content: {
         "application/json": {
           schema: ref(schema),
-          ...(example ? { example } : {}),
+          ...(examples
+            ? { examples }
+            : example
+              ? { example }
+              : {}),
         },
       },
     },
-    responses: submitResponses,
+    responses: submitResponsesFor(modelKey, validationExample),
   },
 });
 
@@ -3056,8 +3283,10 @@ api.paths["/api/v1/music/{action}"] = {
       },
     },
     responses: {
-      ...submitResponses,
-      404: errorResponse("Unknown music action (music_action_not_found)"),
+      ...submitResponsesFor("suno"),
+      404: errorResponse("Unknown music action (music_action_not_found)", [
+        errorExamples.musicActionNotFound(musicActionNames),
+      ]),
       422: errorResponse(
         "Field not accepted by the action, mode or range violation, or unusable source task",
       ),
@@ -3142,9 +3371,12 @@ api.paths["/api/v1/credits/balance"] = {
         description: "Current balance",
         content: jsonContent(ref("CreditBalanceResponse")),
       },
-      401: errorResponse("Missing, invalid, or revoked API key"),
+      401: errorResponse("Missing, invalid, or revoked API key", [
+        errorExamples.missingApiKey,
+        errorExamples.invalidApiKey,
+      ]),
       429: rateLimitResponse,
-      500: errorResponse("Internal server error"),
+      500: errorResponse("Internal server error", [errorExamples.internalError]),
     },
   },
 };
@@ -3171,11 +3403,16 @@ api.paths["/api/v1/task/{task_id}"] = {
         description: "Current task state",
         content: jsonContent(ref("TaskStatusResponse")),
       },
-      400: errorResponse("Missing task_id"),
-      401: errorResponse("Missing, invalid, or revoked API key"),
-      404: errorResponse("Task not found for the authenticated owner"),
+      400: errorResponse("Missing task_id", [errorExamples.missingTaskId]),
+      401: errorResponse("Missing, invalid, or revoked API key", [
+        errorExamples.missingApiKey,
+        errorExamples.invalidApiKey,
+      ]),
+      404: errorResponse("Task not found for the authenticated owner", [
+        errorExamples.taskNotFound,
+      ]),
       429: rateLimitResponse,
-      500: errorResponse("Internal server error"),
+      500: errorResponse("Internal server error", [errorExamples.internalError]),
       503: errorResponse("Service temporarily unavailable"),
     },
   },
@@ -3198,12 +3435,22 @@ api.paths["/api/v1/task/status"] = {
         description: "Current task state",
         content: jsonContent(ref("TaskStatusResponse")),
       },
-      400: errorResponse("Malformed JSON or missing task_id"),
-      401: errorResponse("Missing, invalid, or revoked API key"),
-      404: errorResponse("Task not found for the authenticated owner"),
-      413: errorResponse("Request body exceeds the configured limit"),
+      400: errorResponse("Malformed JSON or missing task_id", [
+        errorExamples.invalidJson,
+        errorExamples.missingTaskId,
+      ]),
+      401: errorResponse("Missing, invalid, or revoked API key", [
+        errorExamples.missingApiKey,
+        errorExamples.invalidApiKey,
+      ]),
+      404: errorResponse("Task not found for the authenticated owner", [
+        errorExamples.taskNotFound,
+      ]),
+      413: errorResponse("Request body exceeds the configured limit", [
+        errorExamples.bodyTooLarge,
+      ]),
       429: rateLimitResponse,
-      500: errorResponse("Internal server error"),
+      500: errorResponse("Internal server error", [errorExamples.internalError]),
       503: errorResponse("Service temporarily unavailable"),
     },
   },
@@ -3236,7 +3483,7 @@ for (const path of legacySubmitPaths) {
   operation.tags = ["Legacy models"];
   operation.description =
     "Compatibility-only endpoint hidden from /pricing. Do not select it automatically for new integrations.";
-  operation.responses = submitResponses;
+  operation.responses = submitResponsesFor(modelKey);
 }
 
 // wan-2-6 stays a hidden legacy model; since 2026-09-30 it only offers 720p.

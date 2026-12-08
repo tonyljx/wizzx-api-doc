@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08 (v1.4.2)
+
+### Added
+
+- **API overview** (`api-reference/overview.mdx`, `zh/api-reference/overview.mdx`): how to get a key, the shared submit → poll → collect flow, and one table per modality listing every public model with its maker, `model_key`, endpoint page and model guide. `scripts/check-openapi-contract.mjs` now fails if the tables miss a public model or list a non-public one.
+- **Rate limits** (`api-reference/rate-limits.mdx`, `zh/api-reference/rate-limits.mdx`): per-account limits from gin-ai-api `configs/config.yaml` (submit 3/s, music 3/s, task status 10/s, other authenticated calls 5/s), the `X-RateLimit-*` headers, and 429 handling.
+- OpenAPI error examples for every status code of every submit, task status and credit balance operation, worded exactly as gin-ai-api `pkg/response/errors.go` returns them. Static ones live in `components.examples` and are referenced with `$ref`; `model_unavailable` names the model of each operation.
+- Named request examples for **MiniMax H3**: text-to-video, first/last-frame image-to-video, and reference images + voice on the priority lane. The generator accepts `examples` and `validationExample` per model in `scripts/openapi-model-manifest.mjs`.
+- `api.examples.prefill` in `docs.json`, so the API playground starts from the example request.
+
+### Changed
+
+- Navigation follows the MiniMax developer docs layout: four tabs per language (Guides, API reference, Pricing, Changelog), with the former Pricing, Changelog and Introduction anchors folded into them. Model guides and endpoints are nested by maker inside each modality group. The API reference tab opens with an API guide group (overview, rate limits, error codes) and a Core endpoints group (task status, credit balance, pricing). No page URL changed.
+- OpenAPI `content_policy_violation` now sits under 400 (the gateway returns it as `invalid_request_error`), and 422 is described as model-specific validation only.
+
+### Fixed
+
+- Error codes page (EN/ZH): `content_policy_violation` moved from 422 to 400 with the real type and `param`; corrected the messages of `model_not_supported`, `insufficient_credits`, `idempotency_key_conflict`, `idempotency_key_in_progress` and `moderation_unavailable`; `param` of both idempotency errors is `null`.
+
 ## 2026-12-07 (v1.4.1)
 
 ### Changed

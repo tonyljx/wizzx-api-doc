@@ -556,6 +556,44 @@ export const publicModels = [
       resolution: "1080p",
       duration: 20,
     },
+    examples: {
+      "text-to-video": {
+        summary: "Text-to-video",
+        value: {
+          prompt:
+            "A cellist performing on a sunlit wooden stage, expressive bow motion",
+          aspect_ratio: "16:9",
+          resolution: "1080p",
+          duration: 20,
+        },
+      },
+      "image-to-video": {
+        summary: "First/last-frame image-to-video",
+        value: {
+          prompt:
+            "The paper boat drifts across the puddle and settles beside the stone",
+          first_frame_image: "https://example.com/boat-start.png",
+          last_frame_image: "https://example.com/boat-end.png",
+          resolution: "768p",
+          duration: 6,
+        },
+      },
+      "reference-to-video": {
+        summary: "Reference images + voice, priority lane",
+        value: {
+          prompt:
+            "The woman from image 1 gives a short welcome speech on a rooftop at night, using the voice in the reference audio",
+          reference_image_urls: ["https://example.com/host.png"],
+          reference_audio_urls: ["https://example.com/welcome.mp3"],
+          aspect_ratio: "9:16",
+          resolution: "768p",
+          duration: 10,
+          priority: true,
+        },
+      },
+    },
+    validationExample:
+      "reference_audio_urls requires at least one reference_image_urls entry",
   },
   {
     modelKey: "hailuo-2.3",

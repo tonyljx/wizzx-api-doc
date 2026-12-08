@@ -610,6 +610,32 @@ for (const retiredKey of retiredModelKeys) {
   );
 }
 
+// The API overview tables list every public model exactly once, in both
+// locales, so a model launch or retirement cannot skip them.
+for (const relativePath of [
+  "api-reference/overview.mdx",
+  "zh/api-reference/overview.mdx",
+]) {
+  const page = await readFile(`${root}/${relativePath}`, "utf8");
+  const listedKeys = [...page.matchAll(/^\| [^|]+ \| [^|]+ \| `([^`]+)` \|/gm)]
+    .map((match) => match[1])
+    .filter((key) => key !== "model_key");
+  const expectedKeys = publicModelKeys;
+  for (const key of expectedKeys) {
+    assert.equal(
+      listedKeys.filter((listed) => listed === key).length,
+      1,
+      `${relativePath} must list ${key} exactly once`,
+    );
+  }
+  for (const key of listedKeys) {
+    assert.ok(
+      expectedKeys.includes(key),
+      `${relativePath} lists ${key}, which is not a public model`,
+    );
+  }
+}
+
 console.log(
   `OpenAPI contract verified: ${publicModelKeys.length} public model schemas, ${frontmatterOperations} endpoint bindings, and ${jsonBlocks} JSON examples.`,
 );

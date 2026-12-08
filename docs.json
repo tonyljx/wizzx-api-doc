@@ -227,6 +227,7 @@
                 "group": "API guide",
                 "pages": [
                   "api-reference/overview",
+                  "api-reference/webhooks",
                   "api-reference/rate-limits",
                   "api-reference/error-codes"
                 ]
@@ -709,6 +710,7 @@
                 "group": "接口指引",
                 "pages": [
                   "zh/api-reference/overview",
+                  "zh/api-reference/webhooks",
                   "zh/api-reference/rate-limits",
                   "zh/api-reference/error-codes"
                 ]

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08 (v1.5.0, platform webhooks)
+
+Publish only after gin-ai-api turns webhooks on for everyone (gin-ai-api `docs/task-webhooks.md` §8 step 5). Before that the gateway ignores `callback_url`.
+
+### Added
+
+- **Webhooks guide** (`api-reference/webhooks.mdx`, `zh/api-reference/webhooks.mdx`, in the API guide group after the overview): `callback_url` rules and the 400 it returns, the request headers and event body, signature verification with the official `standardwebhooks` libraries (Node.js / Express, Python / Flask, Go; each tested against requests signed by gin-ai-api `pkg/webhooksig`: valid, duplicate, tampered body, 10-minute-old timestamp, wrong secret, two signatures during rotation, unknown event type), verification without a library, the retry schedule, `410` / `Retry-After` / redirect handling, redelivery through support, secret rotation, and compatibility rules.
+- OpenAPI `v1.5.0`: `CallbackURL` on the request schema of every submit operation and of `POST /api/v1/music/{action}` (added by the generator, not per model), `TaskWebhookEvent`, `components.callbacks.TaskResult` referenced from every submit operation (Mintlify renders it as a collapsible callbacks section), and the `CallbackUrlInvalid` / `CallbackUrlNotAccepted` 400 examples. `scripts/check-openapi-contract.mjs` fails if a submit operation lacks any of them.
+- `callback_url_not_accepted` in the error codes pages.
+
+### Changed
+
+- `TaskStatusData` requires `model_key` (gin-ai-api #27 adds it to `GET /api/v1/task/{task_id}` and `POST /api/v1/task/status`); task status examples show it.
+- API overview: the poll step points to webhooks.
+
 ## 2026-12-08 (v1.4.3)
 
 ### Removed

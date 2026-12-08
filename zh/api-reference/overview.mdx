@@ -27,6 +27,7 @@ curl --fail-with-body --silent --show-error \
   </Step>
   <Step title="轮询状态">
     调用 `GET /api/v1/task/{task_id}`，直到 `data.status` 变为 `SUCCEEDED` 或 `FAILED`。任务进行中时，状态为 `PENDING`、`QUEUED`、`PROCESSING` 或 `REVIEW_REQUIRED`。
+    不想轮询的话，在提交请求里加上 `callback_url`，Wizzx 会把结果作为签名的 [Webhook 回调](/zh/api-reference/webhooks)发送到这个地址。
   </Step>
   <Step title="获取结果">
     从 `data.result_urls` 读取生成文件（Suno 还会返回 `data.result`）。任务失败时，预扣的积分会自动退回。

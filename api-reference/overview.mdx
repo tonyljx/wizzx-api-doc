@@ -27,6 +27,7 @@ Every image, video, and music model is asynchronous and uses the same calls. Swi
   </Step>
   <Step title="Poll">
     Call `GET /api/v1/task/{task_id}` until `data.status` is `SUCCEEDED` or `FAILED`. While the task runs, the status is `PENDING`, `QUEUED`, `PROCESSING`, or `REVIEW_REQUIRED`.
+    To skip polling, add `callback_url` to the submit request: Wizzx then sends the result to that URL as a signed [webhook](/api-reference/webhooks).
   </Step>
   <Step title="Collect the output">
     Read the generated files from `data.result_urls` (Suno also returns `data.result`). If a task fails, its reserved credits are refunded automatically.

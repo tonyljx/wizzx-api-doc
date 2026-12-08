@@ -180,6 +180,21 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 
 **解决方案：** 调整提示词或参考素材以符合安全策略。该拒绝发生在入队前，不会创建任务也不会扣除积分。
 
+### `callback_url_not_accepted`
+
+```json
+{
+  "error": {
+    "message": "callback_url is temporarily not accepted. Submit without it and poll GET /api/v1/task/{task_id}.",
+    "type": "invalid_request_error",
+    "param": "callback_url",
+    "code": "callback_url_not_accepted"
+  }
+}
+```
+
+**解决方案：** Webhook 回调暂停登记。去掉 `callback_url` 重新提交，并通过[查询任务状态](/zh/api-reference/endpoint/task-status)获取结果。不会创建任务，也不会扣除积分。`callback_url` 不合法时返回的是 `invalid_parameter_value`（`param` 为 `callback_url`），规则见 [Webhook 回调](/zh/api-reference/webhooks)。
+
 ---
 
 ## 配额不足错误 (402)

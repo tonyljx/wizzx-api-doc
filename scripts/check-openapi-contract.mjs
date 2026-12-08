@@ -675,6 +675,63 @@ for (const language of docsNavigation.navigation.languages) {
   }
 }
 
+// Platform task webhooks: every submit and music request takes callback_url
+// and documents the signed result event as a callback.
+const callbackRef = "#/components/schemas/CallbackURL";
+const taskResultCallback =
+  openapi.components.callbacks?.TaskResult?.["{$request.body#/callback_url}"]
+    ?.post;
+assert.ok(taskResultCallback, "missing components.callbacks.TaskResult");
+assert.equal(
+  taskResultCallback.requestBody.content["application/json"].schema.$ref,
+  "#/components/schemas/TaskWebhookEvent",
+);
+assert.deepEqual(
+  taskResultCallback.parameters.map((parameter) => parameter.name),
+  ["webhook-id", "webhook-timestamp", "webhook-signature"],
+);
+assert.equal(
+  schemas.TaskWebhookEvent.properties.data.$ref,
+  "#/components/schemas/TaskStatusData",
+);
+assert.ok(
+  schemas.TaskStatusData.required.includes("model_key"),
+  "TaskStatusData must require model_key",
+);
+let callbackOperations = 0;
+for (const [path, pathItem] of Object.entries(openapi.paths)) {
+  if (
+    !path.startsWith("/api/v1/task/submit/") &&
+    path !== "/api/v1/music/{action}"
+  ) {
+    continue;
+  }
+  const operation = pathItem.post;
+  const schemaName = operation.requestBody.content[
+    "application/json"
+  ].schema.$ref
+    .split("/")
+    .at(-1);
+  assert.equal(
+    schemas[schemaName].properties.callback_url?.$ref,
+    callbackRef,
+    `${schemaName} (${path}) must accept callback_url`,
+  );
+  assert.equal(
+    operation.callbacks?.taskResult?.$ref,
+    "#/components/callbacks/TaskResult",
+    `${path} must document the task result callback`,
+  );
+  assert.ok(
+    operation.responses["400"].content["application/json"].examples[
+      "callback_url_not_accepted"
+    ],
+    `${path} must show the callback_url_not_accepted example`,
+  );
+  callbackOperations += 1;
+}
+assert.ok(callbackOperations >= publicModelKeys.length + 1);
+
 console.log(
   `OpenAPI contract verified: ${publicModelKeys.length} public model schemas, ${frontmatterOperations} endpoint bindings, and ${jsonBlocks} JSON examples.`,
 );

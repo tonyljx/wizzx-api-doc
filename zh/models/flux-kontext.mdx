@@ -35,7 +35,6 @@ Wizzx 网关会校验并注入身份，无需额外参数。
 | 质量     | 高               | 更高             |
 | 速度     | 快               | 较慢但质量更佳   |
 | 适用场景 | 通用用途         | 精品输出         |
-| Webhook  | 不支持           | 支持             |
 | 对比官方 | 节省 25%         | 节省 25%         |
 
 官方价格（Replicate）：Pro $0.04/张，Max $0.08/张。我们的价格：Pro 30 积分，Max 60 积分（1000 积分 = $1）。
@@ -53,8 +52,6 @@ Wizzx 网关会校验并注入身份，无需额外参数。
 | `prompt_upsampling` | bool            | 提示词优化增强             | 默认 `false`                                    |
 | `safety_tolerance`  | int             | 安全容忍度 0-6（0 最严格） | 默认 `2`                                        |
 | `seed`              | int             | 随机种子（可复现）         | 可选                                            |
-| `webhook_url`       | string          | Webhook 回调 URL           | 可选，1-2083 字符                               |
-| `webhook_secret`    | string          | Webhook 签名密钥           | 可选                                            |
 
 <Warning>
   **宽高比规则**：比例必须在 9:21（竖图）到 21:9（横图）之间。常用比例：1:1, 4:3, 3:2, 16:9, 9:16, 21:9, 9:21。
@@ -195,7 +192,7 @@ curl -X POST https://api.wizzx.ai/api/v1/task/submit/flux-kontext-pro \
 ### 参数速览与规则
 
 - **必填**：`prompt`
-- **可选**：`aspect_ratio`、`image_urls`、`output_format`、`prompt_upsampling`、`safety_tolerance`、`seed`、`webhook_url`、`webhook_secret`
+- **可选**：`aspect_ratio`、`image_urls`、`output_format`、`prompt_upsampling`、`safety_tolerance`、`seed`
 - **规则提示**：
   - 宽高比必须在 9:21 到 21:9 之间
   - 参考图使用 `image_urls`，最多 4 张
@@ -268,7 +265,7 @@ curl -X POST https://api.wizzx.ai/api/v1/task/submit/flux-kontext-pro \
 
 ### 常见问题
 
-- **需要回调吗？** 不需要，使用 `task/status` 轮询。也可以选择配置 `webhook_url` 接收回调。
+- **需要回调吗？** 不需要，使用 `task/status` 轮询。
 - **如何复现结果？** 传入 `seed` 参数，使用相同参数会生成相似结果。
 - **Pro 和 Max 该选哪个？** Pro 适合快速迭代和通用场景，Max 适合需要高质量精品输出的场景。
 - **参考图有什么用？** 参考图可以引导生成风格、构图或元素，最多支持 4 张（实验性）。

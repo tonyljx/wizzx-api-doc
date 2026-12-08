@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wizzx AI API",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "description": "Wizzx asynchronous image, video, and audio generation API. Model keys are placed in the submit URL. Submit returns a Wizzx task_id; poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
     "license": {
       "name": "MIT",
@@ -19394,10 +19394,6 @@
           "camera_control": {
             "$ref": "#/components/schemas/CameraControl"
           },
-          "callback_url": {
-            "type": "string",
-            "format": "uri"
-          },
           "external_task_id": {
             "type": "string"
           }
@@ -19971,19 +19967,6 @@
             "type": "integer",
             "description": "Optional seed for reproducibility. Using the same seed with the same parameters will generate similar results.",
             "example": 42
-          },
-          "webhook_url": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL to receive webhook notifications when the task completes. Must be between 1 and 2083 characters.",
-            "minLength": 1,
-            "maxLength": 2083,
-            "example": "https://your-webhook.example.com/notify"
-          },
-          "webhook_secret": {
-            "type": "string",
-            "description": "Optional secret for webhook signature verification.",
-            "example": "your_webhook_secret"
           }
         }
       },

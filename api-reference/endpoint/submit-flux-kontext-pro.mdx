@@ -7,7 +7,7 @@ openapi: "POST /api/v1/task/submit/flux-kontext-pro"
 ## Submit task
 
 - Send `Authorization: Bearer <your_api_key>`.
-- Required: `prompt`. Optional: `aspect_ratio`, `image_urls` (max 4), `output_format`, `prompt_upsampling`, `safety_tolerance`, `seed`, `webhook_url`, `webhook_secret`.
+- Required: `prompt`. Optional: `aspect_ratio`, `image_urls` (max 4), `output_format`, `prompt_upsampling`, `safety_tolerance`, `seed`.
 - Async `task_id`; poll `/api/v1/task/status`.
 - **Breaking:** `input_image`/`input_image_2`/`_3`/`_4` deprecated; use `image_urls` array.
 

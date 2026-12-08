@@ -29,7 +29,6 @@ Authorization: Bearer <your_api_key>
 | Quality    | High             | Higher           |
 | Speed      | Faster           | Slower, better   |
 | Use case   | General          | Premium outputs  |
-| Webhook    | Not supported    | Supported        |
 | vs Official | Save 25%        | Save 25%         |
 
 Official price: Pro $0.04/image, Max $0.08/image. Our price: Pro 30 credits, Max 60 credits (1000 credits = $1).
@@ -47,8 +46,6 @@ Endpoint: `POST https://api.wizzx.ai/api/v1/task/submit/flux-kontext-pro` or `/f
 | `prompt_upsampling`  | bool            | Prompt optimization                          | Default `false`                                    |
 | `safety_tolerance`   | int             | Safety level 0-6 (0 strict)                  | Default `2`                                        |
 | `seed`               | int             | Seed for reproducibility                     | Optional                                           |
-| `webhook_url`        | string          | Webhook URL                                  | Optional, 1-2083 chars                             |
-| `webhook_secret`     | string          | Webhook signing secret                       | Optional                                           |
 
 <Warning>
   **Aspect ratio:** must be between 9:21 (portrait) and 21:9 (landscape). Common: 1:1, 4:3, 3:2, 16:9, 9:16, 21:9, 9:21.  
@@ -185,7 +182,7 @@ Statuses: `pending`, `processing`, `succeeded`, `failed`.
 ### Parameters at a glance
 
 - Required: `prompt`
-- Optional: `aspect_ratio`, `image_urls`, `output_format`, `prompt_upsampling`, `safety_tolerance`, `seed`, `webhook_url`, `webhook_secret`
+- Optional: `aspect_ratio`, `image_urls`, `output_format`, `prompt_upsampling`, `safety_tolerance`, `seed`
 - Rules:
   - Aspect ratio between 9:21 and 21:9
   - `image_urls` max 4
@@ -242,7 +239,7 @@ Statuses: `pending`, `processing`, `succeeded`, `failed`.
 
 ### FAQ
 
-- Callback needed? No, poll `task/status`. Max supports webhook if provided.
+- Callback needed? No, poll `task/status`.
 - How to reproduce? Provide `seed`.
 - Pro vs Max? Pro for fast iteration; Max for premium quality.
 - Reference images? Guide style/composition; max 4.

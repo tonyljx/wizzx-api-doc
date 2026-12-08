@@ -14,7 +14,7 @@ description: "Kling AI text-to-video, image-to-video, motion & camera control AP
 - Submit via `POST https://api.wizzx.ai/api/v1/task/submit/kling-ai`; poll with `task_id` at `POST https://api.wizzx.ai/api/v1/task/status`.
 - Required: `prompt`, `type` (`text-to-video` or `image-to-video`), `quality_mode` (`std`/`pro`), `duration` (5/10s).
 - Conditionally required: `image_urls` (1 image, only for `image-to-video`).
-- Optional: model version, sound (V2.6 only), aspect_ratio (V2.6 only), negative prompt, cfg scale (V1.x only), tail frame, static/dynamic masks, camera control, callback, external task id.
+- Optional: model version, sound (V2.6 only), aspect_ratio (V2.6 only), negative prompt, cfg scale (V1.x only), tail frame, static/dynamic masks, camera control, external task id.
 - Mutual exclusion (image-to-video only): only one of `image_tail`, `dynamic_masks/static_mask`, `camera_control` can be used.
 
 ## Auth
@@ -53,7 +53,6 @@ Endpoint: `POST https://api.wizzx.ai/api/v1/task/submit/kling-ai`, `Content-Type
 | `static_mask` | string | - | Static brush mask URL (image-to-video only) |
 | `dynamic_masks` | array | - | Up to 6 groups (image-to-video only); each has `mask` + `trajectories` |
 | `camera_control` | object | - | Camera motion; see details below |
-| `callback_url` | string | - | Optional webhook |
 | `external_task_id` | string | - | Custom task ID |
 
 <Warning>

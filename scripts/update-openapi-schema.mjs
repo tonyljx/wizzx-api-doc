@@ -3154,9 +3154,8 @@ api.components.examples = Object.fromEntries(
 // components and are referenced from each operation to keep openapi.json small.
 api.components.schemas.CallbackURL = {
   type: "string",
-  format: "uri",
   maxLength: 2048,
-  pattern: "^https://",
+  pattern: "^(https://\\S+)?$",
   nullable: true,
   description:
     "Optional. HTTPS URL that receives one signed task.succeeded or task.failed event after the task finishes and its credits are settled. Port 443 or 1024-65535; no user:password, localhost or private IP address. null or an empty string means no webhook. Put your own ID in the query string to match the event to your job. See the Webhooks guide.",

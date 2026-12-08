@@ -462,7 +462,7 @@
       {
         "language": "zh",
         "banner": {
-          "content": "新用户赠送 200 免费试用积分：在 [Wizzx Playground](https://wizzx.ai/zh/model) 体验 70+ 款 AI 模型，或[立即获取 API Key](https://wizzx.ai/zh/dashboard/api-keys)。",
+          "content": "新用户赠送 200 免费试用积分：在 [Wizzx Playground](https://wizzx.ai/zh/model) 体验 70+ 款 AI 模型，或[立即获取 API 密钥](https://wizzx.ai/zh/dashboard/api-keys)。",
           "dismissible": true
         },
         "navbar": {
@@ -486,7 +486,7 @@
           ],
           "primary": {
             "type": "button",
-            "label": "获取 API Key",
+            "label": "获取 API 密钥",
             "href": "https://wizzx.ai/zh/dashboard/api-keys"
           }
         },

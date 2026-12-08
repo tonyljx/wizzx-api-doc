@@ -9,13 +9,14 @@ description: "任务结束后，Wizzx 把结果按 Standard Webhooks 签名推�
 
 - 所有提交接口都支持：所有模型的 `POST /api/v1/task/submit/{model_key}`，以及所有 Suno 动作的 `POST /api/v1/music/{action}`。
 - 一个任务只产生一个事件：`task.succeeded` 或 `task.failed`。`REVIEW_REQUIRED` 不是最终状态，处理完之前不会发送事件。
+- 只有 API 请求会登记回调。在 Wizzx Playground 里提交的任务会忽略 `callback_url`。
 - 轮询照常可用。用回调省掉轮询循环，需要随时查看状态时再调用查询接口。
 - 回调不收费。
 
 ## 开始之前
 
 - 一个公网可访问的 HTTPS 地址。本地开发时，用 Cloudflare Tunnel、ngrok 等隧道把服务暴露出去：`http://`、`localhost` 和内网 IP 都会被拒绝。
-- 签名密钥。打开 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys)，在「回调签名密钥」卡片上点击「查看」。每个账号一把密钥，第一次带 `callback_url` 提交任务时自动生成，也可以在这张卡片上直接生成。
+- 签名密钥。打开 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys)，在「回调签名密钥」卡片上点击「查看」（还没有密钥时按钮是「生成并查看」）。每个账号一把密钥，第一次带 `callback_url` 提交任务时自动生成，也可以在这张卡片上直接生成。
 
 ## 提交任务时传 callback_url
 
@@ -311,12 +312,13 @@ func handleEvent(job string, event Event) {
 - **重定向（`3xx`）**：不跟随，按失败处理。请直接修改 `callback_url`。
 - **超时、连接错误和其他状态码**：按上表重试。
 - 域名解析到内网、回环或云元数据地址时不重试。
+- 同一个地址连续失败 5 次后，暂停向它投递 30 秒，持续失败时最长暂停 5 分钟。暂停期间不消耗尝试次数，所以整个重试过程可能略超过 70 小时。
 
 10 次都失败后，仍然可以通过[查询任务状态](/zh/api-reference/endpoint/task-status)拿到结果。修好接收端后，把任务 ID 发到 [support@wizzx.ai](mailto:support@wizzx.ai)，我们可以重新发送。重新发送的事件 `webhook-id` 不变，已经处理过的接收端会自动跳过。
 
 ## 轮换签名密钥
 
-在 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys) 的「回调签名密钥」卡片上点击「轮换」。之后 24 小时内，每个回调都带两个签名（新旧密钥各一个），你部署新密钥期间校验照常通过。库只要匹配任意一个签名就会通过。
+在 [API 密钥控制台](https://wizzx.ai/zh/dashboard/api-keys) 的「回调签名密钥」卡片上点击「轮换」。之后 24 小时内，每个回调都带两个签名（新旧密钥各一个），你部署新密钥期间校验照常通过。库只要匹配任意一个签名就会通过。新密钥最多需要 1 分钟同步到所有 Wizzx 服务器，所以轮换后刚发出的少数回调只带旧签名：部署好新密钥之前，请继续接受旧密钥。
 
 如果密钥泄漏，轮换时打开「立即作废旧密钥」，旧密钥会在 1 分钟内停止签名。
 

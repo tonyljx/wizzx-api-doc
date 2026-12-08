@@ -9,13 +9,14 @@ Add `callback_url` to a submit request. When the task reaches `SUCCEEDED` or `FA
 
 - Every submit endpoint accepts it: `POST /api/v1/task/submit/{model_key}` for all models and `POST /api/v1/music/{action}` for all Suno actions.
 - One task produces one event, `task.succeeded` or `task.failed`. Tasks in `REVIEW_REQUIRED` are not final, so no event is sent until they are resolved.
+- Only API requests register a webhook. Tasks started in the Wizzx Playground ignore `callback_url`.
 - Polling keeps working. Use the webhook to avoid polling loops, and poll when you need the state on demand.
 - Webhooks are free.
 
 ## Before you start
 
 - An HTTPS endpoint reachable from the public internet. For local development, expose your server through a tunnel such as Cloudflare Tunnel or ngrok: `http://`, `localhost`, and private IP addresses are rejected.
-- Your signing secret. Open the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys) and click **Show** on the **Webhook signing secret** card. Each account has one secret, created the first time you submit a task with `callback_url` or when you create it on that card.
+- Your signing secret. Open the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys) and click **Show** on the **Webhook signing secret** card (**Create and show** if your account has no secret yet). Each account has one secret, created the first time you submit a task with `callback_url` or when you create it on that card.
 
 ## Add callback_url to a task
 
@@ -307,16 +308,17 @@ Anything else is retried with the same `webhook-id` and body, and a new `webhook
 Each wait varies by ±20%, so the 10 attempts span about 70 hours.
 
 - **`410 Gone`** stops delivery of that event at once.
-- **`429` or `503` with `Retry-After`** (seconds or an HTTP date) can lengthen the next wait by up to 1 hour; it never shortens the schedule. After a `429`, the next attempt comes at least 60 seconds later.
+- **`429` or `503` with `Retry-After`** (seconds or an HTTP date) makes the next attempt wait at least that long, up to 1 hour; it never shortens the schedule. After a `429`, the next attempt comes at least 60 seconds later.
 - **Redirects (`3xx`)** are not followed and count as failures. Update `callback_url` instead.
 - **Timeouts, connection errors, and other statuses** are retried on the schedule above.
 - A host that resolves to a private, loopback, or cloud metadata address is not retried.
+- After 5 failures in a row to the same URL, deliveries to it pause for 30 seconds, growing to at most 5 minutes while it keeps failing. Paused deliveries do not use up attempts, so the schedule can run a little past 70 hours.
 
 If all 10 attempts fail, the task result is still available from the [task status endpoint](/api-reference/endpoint/task-status). After you fix your endpoint, email [support@wizzx.ai](mailto:support@wizzx.ai) with the task IDs to have the events sent again. A resent event keeps its `webhook-id`, so a receiver that already processed it skips it.
 
 ## Rotate the signing secret
 
-Click **Rotate** on the **Webhook signing secret** card in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). For the next 24 hours every webhook carries two signatures, one per secret, so your endpoint keeps verifying while you deploy the new secret. The libraries accept a request when any signature matches.
+Click **Rotate** on the **Webhook signing secret** card in the [API Keys dashboard](https://wizzx.ai/dashboard/api-keys). For the next 24 hours every webhook carries two signatures, one per secret, so your endpoint keeps verifying while you deploy the new secret. The libraries accept a request when any signature matches. The new secret can take up to a minute to reach every Wizzx server, so a few webhooks right after you rotate carry only the old signature: keep accepting the old secret until you have deployed the new one.
 
 If the secret leaked, turn on **Revoke the old secret now** when you rotate. The old secret stops signing within a minute.
 

@@ -71,7 +71,7 @@ export WIZZX_API_KEY
 6. 调用一次 POST /api/v1/task/submit/{model_key}（Suno 音乐动作改为 POST /api/v1/music/{action}），并附带唯一的 Idempotency-Key 请求头。
 7. 必须同时满足 HTTP 成功、code == 0、data.task_id 非空；立即保存并告知用户 Task ID。
 8. 使用同一个 Bearer Key 轮询 GET /api/v1/task/{task_id}（或通过 {"task_id":"..."} 调用 POST /api/v1/task/status）；采用退避，并遵守 429 的 Retry-After / retry_after。
-9. PENDING、QUEUED、PROCESSING 时继续查询；SUCCEEDED 时返回 result_urls，若存在 result 对象（音乐任务）一并返回；FAILED 时返回 error；REVIEW_REQUIRED 时停止并报告，禁止重新提交。
+9. PENDING、QUEUED、PROCESSING、REVIEW_REQUIRED 时继续查询（REVIEW_REQUIRED 会在几分钟内自动处置，禁止重新提交）；SUCCEEDED 时返回 result_urls，若存在 result 对象（音乐任务）一并返回；FAILED 时返回 error。
 10. 查询超时时返回 Task ID，方便稍后继续；禁止自动创建替代任务。
 
 如果提交请求发生网络超时或结果不明确的 5xx，不得自动更换 Idempotency-Key 重试，任何第二个付费任务都必须先询问用户。
@@ -211,7 +211,7 @@ curl --fail-with-body --silent --show-error \
 | `PENDING` | 持久化任务已经创建，尚未进入队列。 | 继续查询。 |
 | `QUEUED` | 积分已预留，任务正在等待 Worker。 | 继续查询。 |
 | `PROCESSING` | 上游正在生成媒体。 | 使用退避继续查询。 |
-| `REVIEW_REQUIRED` | 上游结果需要人工核对。 | 停止查询，报告 Task ID，禁止重新提交。 |
+| `REVIEW_REQUIRED` | Wizzx 暂时无法确认上游结果，通常 5 分钟内自动处置。 | 放长间隔继续查询，禁止重新提交。最终变为 `FAILED`（退回积分）或回到 `PROCESSING`。 |
 | `SUCCEEDED` | 生成完成。 | 返回 `result_urls` 中的全部 URL。 |
 | `FAILED` | 生成失败。 | 返回 `error`；不要拿旧 Task ID 创建新任务。 |
 
@@ -244,6 +244,6 @@ curl --fail-with-body --silent --show-error \
 | 状态查询返回 `500` / `503` | 使用退避重试同一个 Task ID。 |
 | 提交时网络超时或结果不明确的 `5xx` | 禁止自动再次提交；说明结果不明确，第二次付费尝试前必须询问用户。 |
 
-只有在返回 `SUCCEEDED` 的结果 URL、解释终态 `FAILED`、报告 `REVIEW_REQUIRED`，或交还一个可继续查询的 Task ID 时，本次执行才算结束。
+只有在返回 `SUCCEEDED` 的结果 URL、解释终态 `FAILED`，或交还一个可继续查询的 Task ID 时，本次执行才算结束。
 
 如需更多模型选项，请查看 [Nano Banana 2](/zh/models/nano-banana-2)、[Seedance 2.0 Mini](/zh/models/seedance-2-0-mini) 和 API 参考导航。

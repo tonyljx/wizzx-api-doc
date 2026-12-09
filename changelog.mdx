@@ -4,6 +4,16 @@ description: "Product updates and new model releases"
 rss: true
 ---
 
+<Update label="December 9, 2026">
+
+### `REVIEW_REQUIRED` tasks resolve automatically
+
+- A task enters `REVIEW_REQUIRED` when Wizzx cannot confirm the provider's outcome. It used to wait for manual reconciliation with its credits reserved. Now, about 5 minutes later, it becomes `FAILED` with the reserved credits refunded, or, when the provider returned a task ID, goes back to `PROCESSING` for one more check. The failure `error` reads "The task could not be completed and your credits were refunded. Please try again."
+- Keep polling a `REVIEW_REQUIRED` task like a non-terminal state and do not resubmit it. See [Task status](/api-reference/endpoint/task-status).
+- Fewer tasks reach `REVIEW_REQUIRED`: when a provider connection times out before the request is sent, Wizzx now retries the submission instead.
+
+</Update>
+
 <Update label="December 8, 2026">
 
 ### Webhooks: get the task result pushed to your server

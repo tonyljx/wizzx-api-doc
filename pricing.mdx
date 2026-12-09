@@ -11,7 +11,7 @@ description: "Wizzx AI API credit pricing and current model tiers"
 
 Wizzx uses a credit-based pricing system:
 - **1,000 credits = 1 USD**
-- An accepted submission reserves credits. Successful tasks confirm the charge; failed tasks are refunded; `REVIEW_REQUIRED` tasks remain reserved for reconciliation.
+- An accepted submission reserves credits. Successful tasks confirm the charge; failed tasks are refunded; `REVIEW_REQUIRED` tasks keep the reservation for a few minutes until Wizzx resolves them automatically, and are refunded if they end `FAILED`.
 
 <Note>
   `GET /pricing` is the source of truth for the rates of models documented here. Compatibility-only backend keys may be intentionally omitted from the public catalog below.

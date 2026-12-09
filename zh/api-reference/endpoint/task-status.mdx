@@ -28,6 +28,8 @@ curl --fail-with-body --silent --show-error \
 
 客户端可见状态为 `PENDING`、`QUEUED`、`PROCESSING`、`REVIEW_REQUIRED`、`SUCCEEDED`、`FAILED`。内部 `DISPATCHING` 会以 `PROCESSING` 返回。
 
+`REVIEW_REQUIRED` 表示 Wizzx 暂时无法确认上游结果，比如上游没有及时响应。这个状态很短：大约 5 分钟后，任务要么变为 `FAILED` 并退回预留积分，要么回到 `PROCESSING`，由 Wizzx 再向上游查询一次。请像非终态一样继续查询，间隔可以放长。
+
 非终态继续查询同一个 Task ID。遇到未知状态、`REVIEW_REQUIRED` 或提交结果不明确时，不得自动创建替代任务。若任务失败且预留积分已退回（或未实际扣费），`credits_deducted` 返回 `0`。
 
 ## 响应

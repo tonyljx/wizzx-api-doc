@@ -28,6 +28,8 @@ curl --fail-with-body --silent --show-error \
 
 Client-visible states are `PENDING`, `QUEUED`, `PROCESSING`, `REVIEW_REQUIRED`, `SUCCEEDED`, and `FAILED`. Internal `DISPATCHING` is returned as `PROCESSING`.
 
+`REVIEW_REQUIRED` means Wizzx could not confirm the provider's outcome, for example because the provider did not answer in time. It is short-lived: about 5 minutes later the task either becomes `FAILED` with its reserved credits refunded, or goes back to `PROCESSING` while Wizzx checks the provider task once more. Keep polling it like a non-terminal state, with a longer interval.
+
 Continue polling the same Task ID for non-terminal states. Do not automatically create a replacement task for an unknown state, `REVIEW_REQUIRED`, or an ambiguous submit response. If a task fails and its reserved credits are refunded (or was never charged), `credits_deducted` is `0`.
 
 ## Response

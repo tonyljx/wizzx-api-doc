@@ -71,7 +71,7 @@ Execution contract:
 6. Submit once with POST /api/v1/task/submit/{model_key} (or POST /api/v1/music/{action} for Suno) and include a unique Idempotency-Key header.
 7. Require HTTP success, code == 0, and a non-empty data.task_id. Save and report that Task ID immediately.
 8. Poll GET /api/v1/task/{task_id} (or POST /api/v1/task/status with {"task_id":"..."}) and the same Bearer key. Use backoff and honor Retry-After / retry_after on 429.
-9. Continue for PENDING, QUEUED, or PROCESSING. Return result_urls for SUCCEEDED, plus the result object when present (music tasks). Return error for FAILED. Stop and report REVIEW_REQUIRED without resubmitting.
+9. Continue for PENDING, QUEUED, PROCESSING, or REVIEW_REQUIRED (Wizzx resolves it automatically within minutes; never resubmit). Return result_urls for SUCCEEDED, plus the result object when present (music tasks). Return error for FAILED.
 10. If polling times out, return the Task ID so polling can resume. Never create a replacement task automatically.
 
 Do not submit a new Idempotency-Key automatically after a network timeout or ambiguous 5xx response; ask the user before any second paid task.
@@ -211,7 +211,7 @@ curl --fail-with-body --silent --show-error \
 | `PENDING` | The durable task exists but is not queued yet. | Continue polling. |
 | `QUEUED` | Credits are reserved and the task is waiting for a worker. | Continue polling. |
 | `PROCESSING` | The provider is generating the media. | Continue polling with backoff. |
-| `REVIEW_REQUIRED` | The provider outcome needs operator reconciliation. | Stop polling, report the Task ID, and do not resubmit. |
+| `REVIEW_REQUIRED` | Wizzx could not confirm the provider outcome and resolves it automatically, usually within 5 minutes. | Keep polling with a longer interval and do not resubmit. It ends `FAILED` (credits refunded) or returns to `PROCESSING`. |
 | `SUCCEEDED` | Generation finished. | Return every URL in `result_urls`. |
 | `FAILED` | Generation failed. | Return `error`; do not reuse the old Task ID for a new submission. |
 
@@ -244,6 +244,6 @@ Errors use a different envelope:
 | `500` / `503` on status | Retry the same Task ID with backoff. |
 | Network timeout or ambiguous `5xx` on submit | Do not submit again automatically; report the ambiguity and ask before a second paid attempt. |
 
-The run is complete only when the agent returns result URLs for `SUCCEEDED`, explains a terminal `FAILED`, reports `REVIEW_REQUIRED`, or hands back a Task ID that can be polled later.
+The run is complete only when the agent returns result URLs for `SUCCEEDED`, explains a terminal `FAILED`, or hands back a Task ID that can be polled later.
 
 For more model-specific options, see [Nano Banana 2](/models/nano-banana-2), [Seedance 2.0 Mini](/models/seedance-2-0-mini), and the API reference navigation.

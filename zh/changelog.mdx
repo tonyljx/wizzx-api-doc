@@ -4,6 +4,16 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月9日">
+
+### `REVIEW_REQUIRED` 任务自动处置
+
+- Wizzx 无法确认上游结果时，任务会进入 `REVIEW_REQUIRED`。以前它会保持预留积分、等待人工核对；现在大约 5 分钟后，任务会变为 `FAILED` 并退回预留积分，或者在上游返回过任务 ID 时回到 `PROCESSING`，再查询一次。失败时 `error` 为 "The task could not be completed and your credits were refunded. Please try again."
+- 请像非终态一样继续查询 `REVIEW_REQUIRED` 任务，不要重新提交。详见[任务状态](/zh/api-reference/endpoint/task-status)。
+- 进入 `REVIEW_REQUIRED` 的任务会更少：与上游建立连接超时、请求还没发出时，Wizzx 现在会直接重试提交。
+
+</Update>
+
 <Update label="2026年12月8日">
 
 ### Webhook 回调：任务结果主动推送到你的服务器

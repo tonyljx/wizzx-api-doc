@@ -4,6 +4,16 @@ description: "Product updates and new model releases"
 rss: true
 ---
 
+<Update label="December 10, 2026">
+
+### Content moderation names the blocked input
+
+- When content moderation blocks a submit, the 400 `content_policy_violation` error now names the blocked input in `param`: `null` for the prompt or other text, otherwise the field of the blocked file, such as `image_urls[1]` or `video_url`. Input images and videos can be checked as well as the prompt.
+- A file that moderation cannot read returns 422 with its field in `param`: `invalid_image_url` for an image, or the new `invalid_video_url` for a video. Use a public MP4 or MOV file of up to 30 seconds and 100 MB.
+- `content_policy_violation` is a 400 `invalid_request_error`. The [Error codes](/api-reference/error-codes) page listed it under 422 before. Blocked requests create no task and cost no credits.
+
+</Update>
+
 <Update label="December 9, 2026">
 
 ### `REVIEW_REQUIRED` tasks resolve automatically

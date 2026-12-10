@@ -4,6 +4,16 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月10日">
+
+### 内容审核指明被拦截的输入
+
+- 提交被内容审核拦截时，400 `content_policy_violation` 的 `param` 现在会指明被拦截的输入：`null` 表示提示词或其他文本，否则是被拦截文件的字段，例如 `image_urls[1]` 或 `video_url`。除提示词外，输入图片和视频也可能被审核。
+- 内容审核读取不了的文件返回 422，`param` 为对应字段：图片为 `invalid_image_url`，视频为新增的 `invalid_video_url`。请使用可公开访问、30 秒和 100 MB 以内的 MP4 或 MOV 文件。
+- `content_policy_violation` 是 400 `invalid_request_error`，此前[错误码](/zh/api-reference/error-codes)页把它列在 422 下。被拦截的请求不会创建任务，也不会扣积分。
+
+</Update>
+
 <Update label="2026年12月9日">
 
 ### `REVIEW_REQUIRED` 任务自动处置

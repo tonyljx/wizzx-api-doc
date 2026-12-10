@@ -165,21 +165,6 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 
 **解决方案：** 使用支持的模型名称。查看 [定价页面](/zh/pricing) 了解可用模型。
 
-### `content_policy_violation`
-
-```json
-{
-  "error": {
-    "message": "Your request was rejected by our content policy. Revise the prompt and try again.",
-    "type": "invalid_request_error",
-    "param": null,
-    "code": "content_policy_violation"
-  }
-}
-```
-
-**解决方案：** 调整提示词或参考素材以符合安全策略。该拒绝发生在入队前，不会创建任务也不会扣除积分。
-
 ### `callback_url_not_accepted`
 
 ```json
@@ -194,6 +179,27 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 ```
 
 **解决方案：** Webhook 回调暂停登记。去掉 `callback_url` 重新提交，并通过[查询任务状态](/zh/api-reference/endpoint/task-status)获取结果。不会创建任务，也不会扣除积分。`callback_url` 不合法时返回的是 `invalid_parameter_value`（`param` 为 `callback_url`），规则见 [Webhook 回调](/zh/api-reference/webhooks)。
+
+### `content_policy_violation`
+
+内容审核在创建任务前拦截了请求。提示词总会被审核，输入图片和视频也可能被审核。`param` 指明被拦截的输入：
+
+- `null`：提示词，或歌词、标题等其他文本字段。
+- 图片字段，如 `image_urls[1]`、`first_frame_image`：对应的输入图片。
+- 视频字段，如 `video_url`：对应的输入视频。
+
+```json
+{
+  "error": {
+    "message": "The image in 'image_urls[1]' was blocked by our content policy. Don't upload sexual, explicit or other prohibited images. Use a different image and try again.",
+    "type": "invalid_request_error",
+    "param": "image_urls[1]",
+    "code": "content_policy_violation"
+  }
+}
+```
+
+**解决方案：** 请不要提交色情、露骨或其他违规内容。修改提示词，或替换 `param` 指明的文件后重新提交。不会创建任务，也不会扣除积分。
 
 ---
 
@@ -467,7 +473,22 @@ curl -H "Authorization: Bearer YOUR_API_KEY" ...
 }
 ```
 
-**解决方案：** 确认图片 URL 可公开访问且返回有效图片。
+**解决方案：** 确认图片 URL 可公开访问且返回有效图片。内容审核读取不了输入图片时也会返回这个错误，`param` 为对应字段：请换成可公开访问的 PNG、JPEG 或 WebP 图片。
+
+### `invalid_video_url`
+
+```json
+{
+  "error": {
+    "message": "We couldn't check the video in 'video_url'. Use a publicly accessible MP4 or MOV video of up to 30 seconds and 100 MB and try again.",
+    "type": "unprocessable_entity_error",
+    "param": "video_url",
+    "code": "invalid_video_url"
+  }
+}
+```
+
+**解决方案：** 内容审核读取不了 `param` 指明的输入视频。请换成可公开访问、30 秒和 100 MB 以内的 MP4 或 MOV 文件。
 
 ### `image_too_large`
 

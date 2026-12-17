@@ -620,6 +620,19 @@ export const publicModels = [
     },
   },
   {
+    modelKey: "muse-video-2",
+    title: "Muse Video 2",
+    tag: "Video generation",
+    schema: "MuseVideo2SubmitRequest",
+    example: {
+      prompt:
+        "A baker slides a steaming sourdough loaf onto a cooling rack and says, \"Still warm from the oven.\"",
+      type: "text-to-video",
+      aspect_ratio: "16:9",
+      duration: 10,
+    },
+  },
+  {
     modelKey: "flux-3-video",
     title: "FLUX.3 Video",
     tag: "Video generation",
@@ -721,6 +734,19 @@ export const publicModels = [
       resolution: "1080p",
       dynamic_range: "hdr",
       duration: 5,
+    },
+  },
+  {
+    modelKey: "kling-v4.5-preview",
+    title: "Kling 4.5 Preview",
+    tag: "Video generation",
+    schema: "KlingV45PreviewSubmitRequest",
+    example: {
+      prompt:
+        "[0-3s] Tracking shot into a vinyl shop at night. [3-8s] The shopkeeper lowers the needle and jazz piano swells.",
+      aspect_ratio: "16:9",
+      resolution: "1080p",
+      duration: 8,
     },
   },
   {

@@ -1,0 +1,75 @@
+---
+title: "Muse Video 2"
+description: "使用 Muse Video 2 从文本、1 张首帧或最多 10 张参考图生成 4–30 秒的 720p 有声视频"
+icon: "video"
+---
+
+## Muse Video 2
+
+Muse Video 2 是 Meta 的第二代 Muse 视频模型，一次生成画面和同步音频（对白、音效、环境音与配乐），能在最多 10 张参考图之间保持人物与产品一致，并在提示词用引号写明原文时生成可读的画面文字。`muse-video-2` 生成 4–30 秒的 720p 视频。
+
+- **文生视频**：`type: "text-to-video"`，不传 `image_urls`。
+- **图生视频**：`type: "image-to-video"`，`image_urls` 中只传 1 张图片，作为开场首帧。
+- **参考图生视频**：`type: "reference-to-video"`，`image_urls` 中传 1–10 张图片，仅作为人物、产品、风格或场景参考。
+- **自动推断**：省略 `type`。不传图片时按文生视频处理；传图片时第一张作为首帧，其余作为参考。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `type` | 否 | `text-to-video`、`image-to-video`、`reference-to-video`；省略时按 `image_urls` 推断 |
+| `image_urls` | 否 | 0–10 个公网 HTTP(S) 图片 URL（总大小不超过 11 MiB） |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`21:9`。`auto` 在无图时为 16:9，有图时跟随图片 |
+| `resolution` | 否 | 仅 `720p`（默认） |
+| `duration` | 否 | `4`–`30` 的整数秒，默认 `5` |
+
+每次请求生成 1 个带音频的 720p MP4。不接受 `generation_type`（返回 HTTP 422），请使用 `type`。
+
+```json
+{
+  "prompt": "A baker slides a steaming sourdough loaf onto a cooling rack, glances up and says, \"Still warm from the oven.\" Slow push-in, one continuous shot, no cuts. Sound: crust crackle, quiet bakery ambience, no music.",
+  "type": "text-to-video",
+  "aspect_ratio": "16:9",
+  "duration": 10
+}
+```
+
+提交到 `POST /api/v1/task/submit/muse-video-2`。保存返回的 `data.task_id`，再轮询 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status`。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "f3149c11-9404-48e6-aec6-32c660614a3a",
+    "model_key": "muse-video-2",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/17/681c11cf415ee130.mp4"],
+    "error": "",
+    "credits_deducted": 192
+  },
+  "request_id": "55078c33-b06d-412b-a038-c166d4145480"
+}
+```
+
+### 提示词建议
+
+- 写清楚应该看到和听到什么；对白和画面文字用引号逐字写出。
+- 音频始终生成，人物可能自己开口。只有需要安静时才写 “no speech” 或 “no music”。
+- 约 10 秒时对提示词的遵循最稳定。生成 20–30 秒时，保持一个连续动作，并写上 “one continuous shot, no cuts”。
+- 传多张图片时，说明每张的用途（人物、产品、场景）。
+
+### 计费
+
+Muse Video 2 在 720p 下按固定每秒费率计费（含音频），参考图不影响价格。
+
+| 分辨率 | 每秒积分 |
+| --- | --- |
+| 720p | 24 |
+
+<Note>
+  示例：默认 5 秒视频为 24 × 5 = 120 积分；30 秒视频为 720 积分。实时价格以 `/pricing` 为准。
+</Note>
+
+机器可读的 Schema 见 [Muse Video 2 API 参考](/zh/api-reference/endpoint/submit-muse-video-2)。需要更便宜的 2–10 秒短片，请看 [Muse Video](/zh/models/muse-video)。

@@ -428,9 +428,12 @@ const newModelKeys20261202 = [
   "vidu-q3-pro",
   "vidu-q3-turbo",
 ];
-const newModelSlugs20261202 = newModelKeys20261202.map((k) =>
-  k.replaceAll(".", "-"),
-);
+// Launched 2026-12-18; checked the same way as the 2026-12-02 batch.
+const newModelKeys20261218 = ["muse-video-2", "kling-v4.5-preview"];
+const newModelSlugs20261202 = [
+  ...newModelKeys20261202,
+  ...newModelKeys20261218,
+].map((k) => k.replaceAll(".", "-"));
 
 const serializedNavigation = JSON.stringify(docsNavigation);
 for (const page of [

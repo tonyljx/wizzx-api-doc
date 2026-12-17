@@ -1,0 +1,75 @@
+---
+title: "Kling 4.5 Preview"
+description: "Generate 3-45 second Kling 4.5 Preview videos with audio at 480p or 1080p from text, a first frame, or first and last frames"
+icon: "video"
+---
+
+## Kling 4.5 Preview
+
+Kling 4.5 Preview is the early-access release of Kuaishou's Kling 4.5. It raises a single generation to 45 seconds (Kling v4 stops at 30), holds tracking shots, orbits, and fly-throughs steady through fast motion, and generates stereo music, sound effects, and lip-synced dialogue in more languages. Use `kling-v4.5-preview` for 3 to 45 second videos with audio, at 480p to try prompts cheaply or 1080p for the final render.
+
+- **Text-to-video**: send only `prompt` (plus `aspect_ratio` if you need one).
+- **First-frame video**: pass `first_frame_image`. Omit `aspect_ratio` or send `"auto"`; the clip follows the image. Other values return HTTP 422.
+- **First + last frame**: also pass `last_frame_image` to end on a set picture. `last_frame_image` requires `first_frame_image`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–2,500 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `aspect_ratio` | No | Text-to-video only: `16:9` (default), `9:16`, `1:1`, `21:9`, `4:3`, `3:4`. With `first_frame_image`, omit it or use `auto` |
+| `resolution` | No | `480p` or `1080p` (default) |
+| `duration` | No | Integer seconds from `3` to `45`, default `5` |
+
+Each request produces one video with an audio track. `image_urls` and `image_with_roles` are not accepted (HTTP 422): pass frames as `first_frame_image` and `last_frame_image`. Reference images, keyframes between the first and last frame, 4K, and HDR are on [Kling v4](/models/kling-v4).
+
+```json
+{
+  "prompt": "[0-3s] Tracking shot past rain-streaked glass into a vinyl record shop at night. [3-8s] A silver-haired shopkeeper lowers the needle and says, \"Listen to this opening chord.\" Warm jazz piano swells in stereo as the camera pushes in on the turntable.",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 8
+}
+```
+
+Submit to `POST /api/v1/task/submit/kling-v4.5-preview`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "0a14b4d9-b6b7-45bf-8b63-e9ee50066568",
+    "model_key": "kling-v4.5-preview",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/17/2fb1a8127999016b.mp4"],
+    "error": "",
+    "credits_deducted": 2720
+  },
+  "request_id": "511f791a-ebe8-42f5-bf77-ba41ee0cc8b7"
+}
+```
+
+### Prompting tips
+
+- For longer clips, split the prompt into timed beats such as `[0-8s]`, `[8-18s]`, and describe the camera move and action in each.
+- Quote spoken lines and name the speaker and language; describe the music and sound you want.
+- Try a prompt at `480p`, then submit it again at `1080p`. The 1080p run is a new generation, not an upscale of the draft, so keep framing instructions explicit.
+- With a first and last frame, describe the movement that gets from one to the other.
+
+### Pricing
+
+Kling 4.5 Preview is billed per second by `resolution`. Audio and frame images do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 91 |
+| 1080p | 340 |
+
+<Note>
+  Example: the default 5-second 1080p video costs 340 × 5 = 1,700 credits; a 5-second 480p draft costs 455 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Kling 4.5 Preview API reference](/api-reference/endpoint/submit-kling-v4-5-preview) for the machine-readable Schema.

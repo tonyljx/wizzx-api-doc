@@ -1,0 +1,11 @@
+---
+title: "提交 Kling 4.5 Preview 任务"
+description: "POST Kling 4.5 Preview 文生视频、首帧或首尾帧任务"
+openapi: "POST /api/v1/task/submit/kling-v4.5-preview"
+---
+
+## 提交任务
+
+`prompt` 必填（1–2,500 个字符）。可选传 `first_frame_image`，再加 `last_frame_image` 让视频停在指定画面（需要同时传 `first_frame_image`）。`aspect_ratio` 仅用于文生视频；传首帧时请省略或传 `auto`。`resolution` 可选 `480p` 或 `1080p`（默认），`duration` 可选 3–45 秒（默认 5）。每个视频都带音频。
+
+网关按 480p 每秒 91 积分、1080p 每秒 340 积分计费。具体积分以 `/pricing` 为准。

@@ -1,0 +1,75 @@
+---
+title: "Kling 4.5 Preview"
+description: "使用 Kling 4.5 Preview 从文本、首帧或首尾帧生成 3–45 秒、480p 或 1080p 的有声视频"
+icon: "video"
+---
+
+## Kling 4.5 Preview
+
+Kling 4.5 Preview 是快手可灵 4.5 的抢先体验版本。单次生成时长提升到 45 秒（Kling v4 最长 30 秒），快速运动中的跟拍、环绕和穿梭镜头更稳定，并能生成立体声配乐、音效和更多语种的口型同步对白。`kling-v4.5-preview` 生成 3–45 秒的有声视频：先用 480p 低成本试提示词，再用 1080p 出成片。
+
+- **文生视频**：只传 `prompt`（需要时加 `aspect_ratio`）。
+- **首帧生视频**：传 `first_frame_image`。请省略 `aspect_ratio` 或传 `"auto"`，画面跟随首帧；其他值返回 HTTP 422。
+- **首尾帧**：再传 `last_frame_image`，让视频停在指定画面。`last_frame_image` 需要同时传 `first_frame_image`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–2,500 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；需要同时传 `first_frame_image` |
+| `aspect_ratio` | 否 | 仅文生视频：`16:9`（默认）、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`。传 `first_frame_image` 时请省略或用 `auto` |
+| `resolution` | 否 | `480p` 或 `1080p`（默认） |
+| `duration` | 否 | `3`–`45` 的整数秒，默认 `5` |
+
+每次请求生成 1 个带音轨的视频。不接受 `image_urls` 和 `image_with_roles`（返回 HTTP 422），首尾帧请用 `first_frame_image` 和 `last_frame_image`。参考图、首尾帧之间的关键帧、4K 和 HDR 请使用 [Kling v4](/zh/models/kling-v4)。
+
+```json
+{
+  "prompt": "[0-3s] Tracking shot past rain-streaked glass into a vinyl record shop at night. [3-8s] A silver-haired shopkeeper lowers the needle and says, \"Listen to this opening chord.\" Warm jazz piano swells in stereo as the camera pushes in on the turntable.",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 8
+}
+```
+
+提交到 `POST /api/v1/task/submit/kling-v4.5-preview`。保存返回的 `data.task_id`，再轮询 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status`。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "0a14b4d9-b6b7-45bf-8b63-e9ee50066568",
+    "model_key": "kling-v4.5-preview",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/17/2fb1a8127999016b.mp4"],
+    "error": "",
+    "credits_deducted": 2720
+  },
+  "request_id": "511f791a-ebe8-42f5-bf77-ba41ee0cc8b7"
+}
+```
+
+### 提示词建议
+
+- 较长的视频可以按时间分段，例如 `[0-8s]`、`[8-18s]`，每段写清镜头运动和动作。
+- 台词用引号写出，并注明说话人和语种；描述想要的配乐和音效。
+- 可以先用 `480p` 试提示词，再用 `1080p` 重新提交。1080p 是一次新的生成，不是把草稿放大，所以构图要求要写明确。
+- 使用首尾帧时，描述从首帧到尾帧之间的运动过程。
+
+### 计费
+
+Kling 4.5 Preview 按 `resolution` 每秒计费，音频和首尾帧图片不影响价格。
+
+| 分辨率 | 每秒积分 |
+| --- | --- |
+| 480p | 91 |
+| 1080p | 340 |
+
+<Note>
+  示例：默认 5 秒 1080p 视频为 340 × 5 = 1,700 积分；5 秒 480p 草稿为 455 积分。实时价格以 `/pricing` 为准。
+</Note>
+
+机器可读的 Schema 见 [Kling 4.5 Preview API 参考](/zh/api-reference/endpoint/submit-kling-v4-5-preview)。

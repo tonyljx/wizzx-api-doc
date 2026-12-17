@@ -4,6 +4,16 @@ description: "Product updates and new model releases"
 rss: true
 ---
 
+<Update label="December 18, 2026">
+
+### Muse Video 2 and Kling 4.5 Preview
+
+- **[Muse Video 2](/models/muse-video-2)** (`muse-video-2`) makes 4–30 second 720p videos with audio. `type` is `text-to-video`, `image-to-video` (exactly 1 image in `image_urls`, used as the opening frame) or `reference-to-video` (1–10 images); without `type`, the first image opens the clip and the rest are references. `aspect_ratio` also accepts `21:9`. It costs 24 credits per second, and images are free. `generation_type` is rejected with 422: use `type`.
+- **[Kling 4.5 Preview](/models/kling-v4-5-preview)** (`kling-v4.5-preview`) makes 3–45 second videos with audio from text, a `first_frame_image`, or a `first_frame_image` plus `last_frame_image`. `resolution` is `480p` (91 credits per second) or `1080p` (340, the default). `aspect_ratio` applies to text-to-video only. `image_urls` and `image_with_roles` are rejected with 422.
+- OpenAPI `v1.6.0` adds both submit operations.
+
+</Update>
+
 <Update label="December 10, 2026">
 
 ### Content moderation names the blocked input

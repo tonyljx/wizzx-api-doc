@@ -1,0 +1,11 @@
+---
+title: "提交 Muse Video 2 任务"
+description: "POST Muse Video 2 文生视频、图生视频或参考图生视频任务"
+openapi: "POST /api/v1/task/submit/muse-video-2"
+---
+
+## 提交任务
+
+`prompt` 必填（1–5,000 个字符）。`type` 可选 `text-to-video`、`image-to-video`（`image_urls` 中只传 1 张图片，作为开场首帧）或 `reference-to-video`（1–10 张图片）。省略 `type` 时自动推断：不传图片为文生视频；传图片时第一张作为首帧，其余作为参考。可设置 `aspect_ratio`，并在 4–30 秒中选择 `duration`（默认 5）。输出为 720p 有声视频。
+
+网关按每秒 24 积分计费（含音频，图片不另收费）。具体积分以 `/pricing` 为准。

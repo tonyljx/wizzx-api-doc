@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.5.0",
+  version: "1.6.0",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -2532,6 +2532,28 @@ Object.assign(api.components.schemas, {
       duration: { type: "integer", minimum: 2, maximum: 10, default: 5 },
     },
   },
+  MuseVideo2SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Muse Video 2 720p generation with audio (4-30s). type selects text-to-video, image-to-video (exactly 1 image as the opening frame) or reference-to-video (1-10 images); omitted, images make the first one the opening frame and the rest references. Flat 24 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      type: enumString([
+        "text-to-video",
+        "image-to-video",
+        "reference-to-video",
+      ]),
+      image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9"],
+        { default: "auto" },
+      ),
+      resolution: enumString(["720p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 4, maximum: 30, default: 5 },
+    },
+  },
   Flux3VideoSubmitRequest: {
     type: "object",
     additionalProperties: false,
@@ -2706,6 +2728,24 @@ Object.assign(api.components.schemas, {
         resolution: enumString(["720p"]),
         dynamic_range: enumString(["hdr"]),
       },
+    },
+  },
+  KlingV45PreviewSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Kuaishou Kling 4.5 Preview video generation with audio (3-45s; text-to-video, first frame, or first + last frame; last_frame_image requires first_frame_image). aspect_ratio is text-to-video only: omit it or send auto with first_frame_image. Billed per second by resolution: 480p = 91, 1080p = 340 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(2500),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "auto"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["480p", "1080p"], { default: "1080p" }),
+      duration: { type: "integer", minimum: 3, maximum: 45, default: 5 },
     },
   },
   KlingV4FlashSubmitRequest: {

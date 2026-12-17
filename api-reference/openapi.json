@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wizzx AI API",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "description": "Wizzx asynchronous image, video, and audio generation API. Model keys are placed in the submit URL. Submit returns a Wizzx task_id; poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. Add callback_url to a submit request to receive the signed task result as a webhook (Standard Webhooks) once the task finishes; see the Webhooks guide. Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
     "license": {
       "name": "MIT",
@@ -19804,6 +19804,472 @@
           }
         }
       }
+    },
+    "/api/v1/task/submit/muse-video-2": {
+      "post": {
+        "operationId": "submitMuseVideo2Task",
+        "summary": "Submit Muse Video 2 task",
+        "description": "Creates one asynchronous paid task. Save data.task_id and poll GET /api/v1/task/{task_id} or POST /api/v1/task/status, or add callback_url to receive the result as a signed webhook. Include Idempotency-Key to safely deduplicate retries.",
+        "tags": [
+          "Video generation"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional unique key (max 128 chars) to safely deduplicate retries for 24 hours without double-charging.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MuseVideo2SubmitRequest"
+              },
+              "example": {
+                "prompt": "A baker slides a steaming sourdough loaf onto a cooling rack and says, \"Still warm from the oven.\"",
+                "type": "text-to-video",
+                "aspect_ratio": "16:9",
+                "duration": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, binding validation error, invalid callback_url, or prompt rejected by content policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_json_body": {
+                    "$ref": "#/components/examples/InvalidJsonBody"
+                  },
+                  "invalid_parameter_value": {
+                    "$ref": "#/components/examples/CallbackUrlInvalid"
+                  },
+                  "callback_url_not_accepted": {
+                    "$ref": "#/components/examples/CallbackUrlNotAccepted"
+                  },
+                  "content_policy_violation": {
+                    "$ref": "#/components/examples/ContentPolicyViolation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or revoked API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_api_key": {
+                    "$ref": "#/components/examples/MissingApiKey"
+                  },
+                  "invalid_api_key": {
+                    "$ref": "#/components/examples/InvalidApiKey"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_credits": {
+                    "$ref": "#/components/examples/InsufficientCredits"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency-Key conflict or concurrent request with the same key in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "idempotency_key_conflict": {
+                    "$ref": "#/components/examples/IdempotencyKeyConflict"
+                  },
+                  "idempotency_key_in_progress": {
+                    "$ref": "#/components/examples/IdempotencyKeyInProgress"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "request_body_too_large": {
+                    "$ref": "#/components/examples/RequestBodyTooLarge"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Model-specific validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rate_limit_exceeded": {
+                    "$ref": "#/components/examples/RateLimitExceeded"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Retry delay in seconds (standard HTTP header).",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "X-Retry-After": {
+                "description": "Retry delay in seconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal or upstream submission error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internal_error": {
+                    "$ref": "#/components/examples/InternalError"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service or model temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "model_unavailable": {
+                    "summary": "Model temporarily unavailable",
+                    "value": {
+                      "error": {
+                        "message": "Model 'muse-video-2' is temporarily unavailable: no enabled provider instance. Please retry later.",
+                        "type": "service_unavailable",
+                        "param": null,
+                        "code": "model_unavailable"
+                      },
+                      "request_id": "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c"
+                    }
+                  },
+                  "moderation_unavailable": {
+                    "$ref": "#/components/examples/ModerationUnavailable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "callbacks": {
+          "taskResult": {
+            "$ref": "#/components/callbacks/TaskResult"
+          }
+        }
+      }
+    },
+    "/api/v1/task/submit/kling-v4.5-preview": {
+      "post": {
+        "operationId": "submitKlingV45PreviewTask",
+        "summary": "Submit Kling 4.5 Preview task",
+        "description": "Creates one asynchronous paid task. Save data.task_id and poll GET /api/v1/task/{task_id} or POST /api/v1/task/status, or add callback_url to receive the result as a signed webhook. Include Idempotency-Key to safely deduplicate retries.",
+        "tags": [
+          "Video generation"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional unique key (max 128 chars) to safely deduplicate retries for 24 hours without double-charging.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlingV45PreviewSubmitRequest"
+              },
+              "example": {
+                "prompt": "[0-3s] Tracking shot into a vinyl shop at night. [3-8s] The shopkeeper lowers the needle and jazz piano swells.",
+                "aspect_ratio": "16:9",
+                "resolution": "1080p",
+                "duration": 8
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, binding validation error, invalid callback_url, or prompt rejected by content policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_json_body": {
+                    "$ref": "#/components/examples/InvalidJsonBody"
+                  },
+                  "invalid_parameter_value": {
+                    "$ref": "#/components/examples/CallbackUrlInvalid"
+                  },
+                  "callback_url_not_accepted": {
+                    "$ref": "#/components/examples/CallbackUrlNotAccepted"
+                  },
+                  "content_policy_violation": {
+                    "$ref": "#/components/examples/ContentPolicyViolation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or revoked API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missing_api_key": {
+                    "$ref": "#/components/examples/MissingApiKey"
+                  },
+                  "invalid_api_key": {
+                    "$ref": "#/components/examples/InvalidApiKey"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "insufficient_credits": {
+                    "$ref": "#/components/examples/InsufficientCredits"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency-Key conflict or concurrent request with the same key in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "idempotency_key_conflict": {
+                    "$ref": "#/components/examples/IdempotencyKeyConflict"
+                  },
+                  "idempotency_key_in_progress": {
+                    "$ref": "#/components/examples/IdempotencyKeyInProgress"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "request_body_too_large": {
+                    "$ref": "#/components/examples/RequestBodyTooLarge"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Model-specific validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rate_limit_exceeded": {
+                    "$ref": "#/components/examples/RateLimitExceeded"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Retry delay in seconds (standard HTTP header).",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "X-Retry-After": {
+                "description": "Retry delay in seconds.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal or upstream submission error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internal_error": {
+                    "$ref": "#/components/examples/InternalError"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service or model temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "model_unavailable": {
+                    "summary": "Model temporarily unavailable",
+                    "value": {
+                      "error": {
+                        "message": "Model 'kling-v4.5-preview' is temporarily unavailable: no enabled provider instance. Please retry later.",
+                        "type": "service_unavailable",
+                        "param": null,
+                        "code": "model_unavailable"
+                      },
+                      "request_id": "5f0c2a8e-9b1d-4e37-a6c4-1d2e3f4a5b6c"
+                    }
+                  },
+                  "moderation_unavailable": {
+                    "$ref": "#/components/examples/ModerationUnavailable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "callbacks": {
+          "taskResult": {
+            "$ref": "#/components/callbacks/TaskResult"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -28566,6 +29032,129 @@
           },
           "data": {
             "$ref": "#/components/schemas/TaskStatusData"
+          }
+        }
+      },
+      "MuseVideo2SubmitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "description": "Muse Video 2 720p generation with audio (4-30s). type selects text-to-video, image-to-video (exactly 1 image as the opening frame) or reference-to-video (1-10 images); omitted, images make the first one the opening frame and the rest references. Flat 24 credits/s.",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "Required prompt, at most 5000 Unicode characters."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text-to-video",
+              "image-to-video",
+              "reference-to-video"
+            ]
+          },
+          "image_urls": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://",
+              "description": "Publicly reachable HTTP(S) URL."
+            }
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ],
+            "default": "auto"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "720p"
+            ],
+            "default": "720p"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 30,
+            "default": 5
+          },
+          "callback_url": {
+            "$ref": "#/components/schemas/CallbackURL"
+          }
+        }
+      },
+      "KlingV45PreviewSubmitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "description": "Kuaishou Kling 4.5 Preview video generation with audio (3-45s; text-to-video, first frame, or first + last frame; last_frame_image requires first_frame_image). aspect_ratio is text-to-video only: omit it or send auto with first_frame_image. Billed per second by resolution: 480p = 91, 1080p = 340 credits/s.",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500,
+            "description": "Required prompt, at most 2500 Unicode characters."
+          },
+          "first_frame_image": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://",
+            "description": "Publicly reachable HTTP(S) URL."
+          },
+          "last_frame_image": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://",
+            "description": "Publicly reachable HTTP(S) URL."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9",
+              "4:3",
+              "3:4",
+              "auto"
+            ],
+            "default": "16:9"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "1080p"
+            ],
+            "default": "1080p"
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 45,
+            "default": 5
+          },
+          "callback_url": {
+            "$ref": "#/components/schemas/CallbackURL"
           }
         }
       }

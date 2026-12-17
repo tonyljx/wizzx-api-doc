@@ -1,0 +1,11 @@
+---
+title: "Submit Muse Video 2 task"
+description: "POST a Muse Video 2 text-to-video, image-to-video, or reference-to-video task"
+openapi: "POST /api/v1/task/submit/muse-video-2"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Set `type` to `text-to-video`, `image-to-video` (exactly 1 image in `image_urls`, used as the opening frame), or `reference-to-video` (1–10 images). Omit `type` to infer it: no images is text-to-video; with images the first one opens the clip and the rest are references. Choose `aspect_ratio` and a `duration` from 4 to 30 seconds (default 5). Output is 720p with audio.
+
+The gateway charges 24 credits per second (audio included; images are free). Read `/pricing` for the current amount.

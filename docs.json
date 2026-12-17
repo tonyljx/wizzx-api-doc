@@ -52,6 +52,7 @@
                         "group": "Kuaishou Kling",
                         "pages": [
                           "models/kling-v4",
+                          "models/kling-v4-5-preview",
                           "models/kling-v4-flash",
                           "models/kling-video-o1",
                           "models/kling-v3",
@@ -111,7 +112,7 @@
                       },
                       {
                         "group": "Muse",
-                        "pages": ["models/muse-video"]
+                        "pages": ["models/muse-video", "models/muse-video-2"]
                       }
                     ]
                   },
@@ -268,6 +269,7 @@
                     "group": "Kuaishou Kling",
                     "pages": [
                       "api-reference/endpoint/submit-kling-v4",
+                      "api-reference/endpoint/submit-kling-v4-5-preview",
                       "api-reference/endpoint/submit-kling-v4-flash",
                       "api-reference/endpoint/submit-kling-video-o1",
                       "api-reference/endpoint/submit-kling-v3",
@@ -335,7 +337,10 @@
                   },
                   {
                     "group": "Muse",
-                    "pages": ["api-reference/endpoint/submit-muse-video"]
+                    "pages": [
+                      "api-reference/endpoint/submit-muse-video",
+                      "api-reference/endpoint/submit-muse-video-2"
+                    ]
                   }
                 ]
               },
@@ -529,6 +534,7 @@
                         "group": "快手可灵",
                         "pages": [
                           "zh/models/kling-v4",
+                          "zh/models/kling-v4-5-preview",
                           "zh/models/kling-v4-flash",
                           "zh/models/kling-video-o1",
                           "zh/models/kling-v3",
@@ -594,7 +600,7 @@
                       },
                       {
                         "group": "Muse",
-                        "pages": ["zh/models/muse-video"]
+                        "pages": ["zh/models/muse-video", "zh/models/muse-video-2"]
                       }
                     ]
                   },
@@ -751,6 +757,7 @@
                     "group": "快手可灵",
                     "pages": [
                       "zh/api-reference/endpoint/submit-kling-v4",
+                      "zh/api-reference/endpoint/submit-kling-v4-5-preview",
                       "zh/api-reference/endpoint/submit-kling-v4-flash",
                       "zh/api-reference/endpoint/submit-kling-video-o1",
                       "zh/api-reference/endpoint/submit-kling-v3",
@@ -818,7 +825,10 @@
                   },
                   {
                     "group": "Muse",
-                    "pages": ["zh/api-reference/endpoint/submit-muse-video"]
+                    "pages": [
+                      "zh/api-reference/endpoint/submit-muse-video",
+                      "zh/api-reference/endpoint/submit-muse-video-2"
+                    ]
                   }
                 ]
               },

@@ -1,0 +1,11 @@
+---
+title: "Submit Kling 4.5 Preview task"
+description: "POST a Kling 4.5 Preview text-to-video, first-frame, or first + last frame task"
+openapi: "POST /api/v1/task/submit/kling-v4.5-preview"
+---
+
+## Submit task
+
+`prompt` is required (1–2,500 characters). Optionally pass `first_frame_image`, plus `last_frame_image` to end on a set frame (it requires `first_frame_image`). `aspect_ratio` is for text-to-video only; with a first frame, omit it or send `auto`. Choose `resolution` (`480p` or `1080p`, default) and a `duration` from 3 to 45 seconds (default 5). Every video includes audio.
+
+The gateway charges 91 credits per second at 480p and 340 at 1080p. Read `/pricing` for the current amount.

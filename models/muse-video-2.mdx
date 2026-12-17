@@ -1,0 +1,75 @@
+---
+title: "Muse Video 2"
+description: "Generate 4-30 second 720p Muse Video 2 clips with audio from text, one opening frame, or up to 10 reference images"
+icon: "video"
+---
+
+## Muse Video 2
+
+Muse Video 2 is Meta's second-generation Muse video model. It generates video and synchronized audio (dialogue, sound effects, ambience, and music) in one pass, keeps characters and products consistent across up to 10 reference images, and renders readable on-screen text when the exact words are quoted in the prompt. Use `muse-video-2` for 4 to 30 second 720p clips.
+
+- **Text-to-video**: `type: "text-to-video"` with no `image_urls`.
+- **Image-to-video**: `type: "image-to-video"` with exactly 1 image in `image_urls`, used as the opening frame.
+- **Reference-to-video**: `type: "reference-to-video"` with 1–10 images in `image_urls`, used only as references for characters, products, style, or setting.
+- **Inferred**: omit `type`. Without images the request is text-to-video; with images the first one opens the clip and the rest act as references.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `type` | No | `text-to-video`, `image-to-video`, `reference-to-video`; omitted = inferred from `image_urls` |
+| `image_urls` | No | 0–10 public HTTP(S) image URLs (11 MiB in total at most) |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9`. `auto` is 16:9 without images and follows the images otherwise |
+| `resolution` | No | `720p` only (default) |
+| `duration` | No | Integer seconds from `4` to `30`, default `5` |
+
+Each request produces one 720p MP4 with audio. `generation_type` is not accepted (HTTP 422): use `type`.
+
+```json
+{
+  "prompt": "A baker slides a steaming sourdough loaf onto a cooling rack, glances up and says, \"Still warm from the oven.\" Slow push-in, one continuous shot, no cuts. Sound: crust crackle, quiet bakery ambience, no music.",
+  "type": "text-to-video",
+  "aspect_ratio": "16:9",
+  "duration": 10
+}
+```
+
+Submit to `POST /api/v1/task/submit/muse-video-2`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "f3149c11-9404-48e6-aec6-32c660614a3a",
+    "model_key": "muse-video-2",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/17/681c11cf415ee130.mp4"],
+    "error": "",
+    "credits_deducted": 192
+  },
+  "request_id": "55078c33-b06d-412b-a038-c166d4145480"
+}
+```
+
+### Prompting tips
+
+- Describe what should be seen and heard; quote dialogue and on-screen text word for word.
+- Audio is always generated and characters may speak on their own. Add "no speech" or "no music" only when you want silence there.
+- About 10 seconds gives the tightest prompt following. For 20–30 second clips, keep to one continuous action and add "one continuous shot, no cuts".
+- With several images, say what each one is for (the character, the product, the location).
+
+### Pricing
+
+Muse Video 2 is billed at a flat per-second rate at 720p (audio included). Reference images do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 24 |
+
+<Note>
+  Example: the default 5-second video costs 24 × 5 = 120 credits; a 30-second video costs 720 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Muse Video 2 API reference](/api-reference/endpoint/submit-muse-video-2) for the machine-readable Schema. For 2–10 second clips at a lower rate, see [Muse Video](/models/muse-video).

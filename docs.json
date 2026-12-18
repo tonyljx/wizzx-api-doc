@@ -112,7 +112,7 @@
                       },
                       {
                         "group": "Muse",
-                        "pages": ["models/muse-video", "models/muse-video-2"]
+                        "pages": ["models/muse-video-2"]
                       }
                     ]
                   },
@@ -338,7 +338,6 @@
                   {
                     "group": "Muse",
                     "pages": [
-                      "api-reference/endpoint/submit-muse-video",
                       "api-reference/endpoint/submit-muse-video-2"
                     ]
                   }
@@ -600,7 +599,7 @@
                       },
                       {
                         "group": "Muse",
-                        "pages": ["zh/models/muse-video", "zh/models/muse-video-2"]
+                        "pages": ["zh/models/muse-video-2"]
                       }
                     ]
                   },
@@ -826,7 +825,6 @@
                   {
                     "group": "Muse",
                     "pages": [
-                      "zh/api-reference/endpoint/submit-muse-video",
                       "zh/api-reference/endpoint/submit-muse-video-2"
                     ]
                   }
@@ -1017,6 +1015,22 @@
     {
       "source": "/zh/api-reference/endpoint/submit-seedance-1.5-pro",
       "destination": "/zh/api-reference/endpoint/submit-seedance-2-0-mini"
+    },
+    {
+      "source": "/models/muse-video",
+      "destination": "/models/muse-video-2"
+    },
+    {
+      "source": "/zh/models/muse-video",
+      "destination": "/zh/models/muse-video-2"
+    },
+    {
+      "source": "/api-reference/endpoint/submit-muse-video",
+      "destination": "/api-reference/endpoint/submit-muse-video-2"
+    },
+    {
+      "source": "/zh/api-reference/endpoint/submit-muse-video",
+      "destination": "/zh/api-reference/endpoint/submit-muse-video-2"
     }
   ],
   "api": {

@@ -12,6 +12,13 @@ rss: true
 - **[Kling 4.5 Preview](/models/kling-v4-5-preview)** (`kling-v4.5-preview`) makes 3–45 second videos with audio from text, a `first_frame_image`, or a `first_frame_image` plus `last_frame_image`. `resolution` is `480p` (91 credits per second) or `1080p` (340, the default). `aspect_ratio` applies to text-to-video only. `image_urls` and `image_with_roles` are rejected with 422.
 - OpenAPI `v1.6.0` adds both submit operations.
 
+### Muse Video is offline; use Muse Video 2
+
+- `muse-video` no longer accepts new tasks. Submissions return HTTP 503 with error code `model_unavailable` and a message that points to `muse-video-2`. The model is no longer listed in `GET /pricing` or `GET /v1/models`. Tasks you already submitted can still be queried.
+- To migrate, submit to `POST /api/v1/task/submit/muse-video-2`. It takes the same `prompt`, `image_urls`, `aspect_ratio` and `duration`, so changing `model` is enough, except that `duration` must be at least 4 seconds (up to 30).
+- Without `type`, the first image in `image_urls` opens the clip and the rest are references. To use every image as a reference only, send `type: reference-to-video`. Muse Video 2 costs 24 credits per second.
+- OpenAPI `v1.6.1` removes the `muse-video` submit operation.
+
 </Update>
 
 <Update label="December 10, 2026">

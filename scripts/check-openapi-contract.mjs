@@ -362,6 +362,7 @@ for (const modelKey of retiredModelKeys) {
 for (const schemaName of [
   "RunwayGen3SubmitRequest",
   "Seedance15ProSubmitRequest",
+  "MuseVideoSubmitRequest",
 ]) {
   assert.equal(
     openapi.components.schemas[schemaName],
@@ -406,7 +407,6 @@ const newModelKeys20261202 = [
   "gemini-omni-video",
   "minimax-h3",
   "hailuo-2.3",
-  "muse-video",
   "flux-3-video",
   "magi-2",
   "skyreels-v4",
@@ -605,9 +605,13 @@ const serializedDocsConfig = JSON.stringify({
   ...docsNavigation,
   redirects: undefined,
 });
+// Match whole keys: "muse-video" is retired but "muse-video-2" is live.
 for (const retiredKey of retiredModelKeys) {
+  const keyPattern = new RegExp(
+    `${retiredKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`,
+  );
   assert.equal(
-    serializedDocsConfig.includes(retiredKey),
+    keyPattern.test(serializedDocsConfig),
     false,
     `docs.json still references retired model ${retiredKey}`,
   );

@@ -609,17 +609,6 @@ export const publicModels = [
     },
   },
   {
-    modelKey: "muse-video",
-    title: "Muse Video",
-    tag: "Video generation",
-    schema: "MuseVideoSubmitRequest",
-    example: {
-      prompt: "Warm campfire sparks rising into a starry forest night",
-      aspect_ratio: "16:9",
-      duration: 5,
-    },
-  },
-  {
     modelKey: "muse-video-2",
     title: "Muse Video 2",
     tag: "Video generation",
@@ -914,13 +903,14 @@ export const publicModels = [
 
 // Explicitly retired public models are removed from an existing generated spec.
 // Keep them here until every checked-in OpenAPI source has stopped publishing them.
-// runway-gen3 was taken offline on 2026-09-30 and seedance-1.5-pro on
-// 2026-12-01: submit returns 503 model_unavailable.
+// runway-gen3 was taken offline on 2026-09-30, seedance-1.5-pro on
+// 2026-12-01 and muse-video on 2026-12-18: submit returns 503 model_unavailable.
 export const retiredModelKeys = [
   "eleven-labs-tts-v2",
   "eleven-labs-tts-turbo-25",
   "runway-gen3",
   "seedance-1.5-pro",
+  "muse-video",
 ];
 
 // Compatibility-only paths that are intentionally retained in the public spec.

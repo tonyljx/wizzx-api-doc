@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.6.0",
+  version: "1.6.1",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -2516,22 +2516,6 @@ Object.assign(api.components.schemas, {
       },
     },
   },
-  MuseVideoSubmitRequest: {
-    type: "object",
-    additionalProperties: false,
-    required: ["prompt"],
-    description:
-      "Muse Video 720p generation with audio (2-10s, up to 9 references). Flat 5 credits/s.",
-    properties: {
-      prompt: charLimitedPrompt(5000),
-      image_urls: publicUrls(9),
-      aspect_ratio: enumString(
-        ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
-        { default: "auto" },
-      ),
-      duration: { type: "integer", minimum: 2, maximum: 10, default: 5 },
-    },
-  },
   MuseVideo2SubmitRequest: {
     type: "object",
     additionalProperties: false,
@@ -3736,6 +3720,7 @@ const obsoleteSchemas = [
   "CreditPricing",
   "RunwayGen3SubmitRequest",
   "Seedance15ProSubmitRequest",
+  "MuseVideoSubmitRequest",
 ];
 for (const schemaName of obsoleteSchemas) {
   delete api.components.schemas[schemaName];

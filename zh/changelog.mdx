@@ -12,12 +12,13 @@ rss: true
 - **[Kling 4.5 Preview](/zh/models/kling-v4-5-preview)**（`kling-v4.5-preview`）用文字、`first_frame_image` 或 `first_frame_image` 加 `last_frame_image` 生成 3–45 秒、带音频的视频。`resolution` 可选 `480p`（每秒 91 积分）或 `1080p`（每秒 340 积分，默认）。`aspect_ratio` 仅用于文生视频。传 `image_urls` 或 `image_with_roles` 会返回 422。
 - OpenAPI `v1.6.0` 新增这两个提交接口。
 
-### Muse Video 下线，请改用 Muse Video 2
+### Muse Video 下线，旧路由改由 Muse Video 2 执行
 
-- `muse-video` 不再接收新任务。提交会返回 HTTP 503，错误码 `model_unavailable`，消息里会提示改用 `muse-video-2`。`GET /pricing` 和 `GET /v1/models` 不再列出该模型。已提交的任务仍可查询。
-- 迁移时提交到 `POST /api/v1/task/submit/muse-video-2`。`prompt`、`image_urls`、`aspect_ratio` 和 `duration` 用法不变，只改 `model` 即可，但 `duration` 最短 4 秒（最长 30 秒）。
-- 不传 `type` 时，`image_urls` 中第一张图片作为开场画面，其余作为参考。如果所有图片都只作参考，请传 `type: reference-to-video`。Muse Video 2 每秒 24 积分。
-- OpenAPI `v1.6.1` 移除了 `muse-video` 的提交接口。
+- `GET /pricing` 和 `GET /v1/models` 不再列出 `muse-video`，它的文档页会跳转到 Muse Video 2。
+- `POST /api/v1/task/submit/muse-video` 仍然可用：请求按 `muse-video-2` 执行和计费（每秒 24 积分）。任务和响应里的 `model_key` 是 `muse-video-2`，响应另外带 `requested_model_key: "muse-video"` 和 `notice`，响应头 `Link` 以 `rel="successor-version"` 指向新路由。
+- 旧请求保持原有含义：带 `image_urls` 且不传 `type` 时，图片都作为参考图（`type: reference-to-video`）；`duration` 为 2 或 3 时按 4 秒生成并计费。其他取值按 Muse Video 2 的规则，例如 `duration` 最长 30 秒。
+- 想直接使用 Muse Video 2，请提交到 `POST /api/v1/task/submit/muse-video-2`。在那里不传 `type` 时，第一张图片作为开场画面，其余作为参考。
+- OpenAPI `v1.6.1` 不再列出 `muse-video` 的提交接口。
 
 </Update>
 

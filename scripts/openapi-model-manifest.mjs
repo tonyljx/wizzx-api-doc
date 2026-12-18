@@ -903,8 +903,9 @@ export const publicModels = [
 
 // Explicitly retired public models are removed from an existing generated spec.
 // Keep them here until every checked-in OpenAPI source has stopped publishing them.
-// runway-gen3 was taken offline on 2026-09-30, seedance-1.5-pro on
-// 2026-12-01 and muse-video on 2026-12-18: submit returns 503 model_unavailable.
+// runway-gen3 was taken offline on 2026-09-30 and seedance-1.5-pro on
+// 2026-12-01: submit returns 503 model_unavailable. muse-video was retired on
+// 2026-12-18: its route still accepts the old request and runs it as muse-video-2.
 export const retiredModelKeys = [
   "eleven-labs-tts-v2",
   "eleven-labs-tts-turbo-25",

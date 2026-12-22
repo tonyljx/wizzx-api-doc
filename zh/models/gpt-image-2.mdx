@@ -17,16 +17,14 @@ GPT Image 2 是 OpenAI 的图像生成与编辑模型。同一个 model key 同�
 | `resolution` | 否 | `1K`（默认）、`2K`、`4K`（不区分大小写） |
 | `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`5:4`、`4:5`、`21:9` |
 | `size` | 否 | 兼容 1K 像素预设：`auto`、`1024x1024`、`1536x1024`、`1024x1536`。非 `auto` 的 `size` 不能与 `2K`/`4K` 或冲突的 `aspect_ratio` 同时传入 |
-| `quality` | 否 | `auto`、`low`、`medium`、`high` |
-| `output_format` | 否 | `png`、`jpeg`、`webp` |
+| `quality` | 否 | `auto`（默认）或 `low`，两者都按默认质量出图。`medium` 和 `high` 返回 422 |
+| `output_format` | 否 | `png`（默认）。`jpeg` 和 `webp` 返回 422 |
 
 ```json
 {
   "prompt": "橙色机械键盘的电影感产品摄影",
   "aspect_ratio": "3:2",
-  "resolution": "2K",
-  "quality": "high",
-  "output_format": "png"
+  "resolution": "2K"
 }
 ```
 
@@ -56,7 +54,9 @@ GPT Image 2 是 OpenAI 的图像生成与编辑模型。同一个 model key 同�
 | 4K | 34 |
 
 <Note>
-  每个请求生成一张图片。`quality`、`aspect_ratio`、`output_format` 与输入图片数量不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+  每个请求生成一张图片。`aspect_ratio` 与输入图片数量不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
 </Note>
+
+需要更高的 `quality`，或 `jpeg`、`webp` 文件时，请使用 [GPT Image 2.6](/zh/models/gpt-image-2-6)。
 
 机器可读 Schema 请查看 [GPT Image 2 API 参考](/zh/api-reference/endpoint/submit-gpt-image-2)。

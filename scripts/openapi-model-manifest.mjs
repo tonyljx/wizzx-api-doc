@@ -58,7 +58,6 @@ export const publicModels = [
       prompt: "An orange mechanical keyboard on a dark desk",
       aspect_ratio: "3:2",
       resolution: "2K",
-      quality: "high",
     },
   },
   {

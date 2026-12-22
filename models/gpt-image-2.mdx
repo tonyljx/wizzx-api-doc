@@ -17,16 +17,14 @@ GPT Image 2 is OpenAI's image generation and editing model. One model key covers
 | `resolution` | No | `1K` (default), `2K`, `4K` (case-insensitive) |
 | `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `5:4`, `4:5`, `21:9` |
 | `size` | No | Legacy 1K pixel preset: `auto`, `1024x1024`, `1536x1024`, `1024x1536`. Do not combine non-`auto` `size` with `2K`/`4K` or a conflicting `aspect_ratio` |
-| `quality` | No | `auto`, `low`, `medium`, `high` |
-| `output_format` | No | `png`, `jpeg`, `webp` |
+| `quality` | No | `auto` (default) or `low`; both render at the default quality. `medium` and `high` return 422 |
+| `output_format` | No | `png` (default). `jpeg` and `webp` return 422 |
 
 ```json
 {
   "prompt": "A cinematic product photo of an orange mechanical keyboard",
   "aspect_ratio": "3:2",
-  "resolution": "2K",
-  "quality": "high",
-  "output_format": "png"
+  "resolution": "2K"
 }
 ```
 
@@ -56,7 +54,9 @@ Submit to `POST /api/v1/task/submit/gpt-image-2`. Save the returned `data.task_i
 | 4K | 34 |
 
 <Note>
-  Each request produces one image. `quality`, `aspect_ratio`, `output_format`, and reference image count do not change the price. `/pricing` remains the current source of truth.
+  Each request produces one image. `aspect_ratio` and reference image count do not change the price. `/pricing` remains the current source of truth.
 </Note>
+
+To choose a higher `quality` or get `jpeg` or `webp` files, use [GPT Image 2.6](/models/gpt-image-2-6).
 
 See the [GPT Image 2 API reference](/api-reference/endpoint/submit-gpt-image-2) for the machine-readable Schema.

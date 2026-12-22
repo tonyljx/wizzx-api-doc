@@ -4,6 +4,17 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月22日">
+
+### GPT Image 2：统一按默认质量输出 PNG
+
+- **[GPT Image 2](/zh/models/gpt-image-2)**（`gpt-image-2`）不再接受 `quality: "medium"`、`"high"`，以及 `output_format: "jpeg"`、`"webp"`。传这些值会返回 422，不扣积分。
+- `quality: "auto"` 和 `"low"` 仍然可用，两者都按默认质量出图。价格不变。
+- 需要这些选项时，请提交到 [GPT Image 2.6](/zh/models/gpt-image-2-6)（`gpt-image-2.6`），它全部支持，每张 14 积分起。
+- OpenAPI `v1.6.2` 更新了请求 Schema。
+
+</Update>
+
 <Update label="2026年12月18日">
 
 ### 上线 Muse Video 2 和 Kling 4.5 Preview

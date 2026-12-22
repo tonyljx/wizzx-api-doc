@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.6.1",
+  version: "1.6.2",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -546,8 +546,15 @@ Object.assign(api.components.schemas, {
         description:
           "Legacy 1K pixel preset. Do not combine non-auto size with 2K/4K resolution or a conflicting aspect_ratio.",
       }),
-      quality: enumString(["auto", "low", "medium", "high"]),
-      output_format: enumString(["png", "jpeg", "webp"]),
+      quality: enumString(["auto", "low"], {
+        default: "auto",
+        description:
+          "Both values render at the default quality. medium and high return 422; use gpt-image-2.6 for them.",
+      }),
+      output_format: enumString(["png"], {
+        default: "png",
+        description: "jpeg and webp return 422; use gpt-image-2.6 for them.",
+      }),
     },
   },
   GPTImage25SubmitRequest: {

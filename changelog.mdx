@@ -4,6 +4,17 @@ description: "Product updates and new model releases"
 rss: true
 ---
 
+<Update label="December 22, 2026">
+
+### GPT Image 2: PNG output at the default quality
+
+- **[GPT Image 2](/models/gpt-image-2)** (`gpt-image-2`) no longer accepts `quality: "medium"` or `"high"`, or `output_format: "jpeg"` or `"webp"`. These values now return 422, and the request costs no credits.
+- `quality: "auto"` and `"low"` still work and both render at the default quality. Prices do not change.
+- If you need those options, submit to [GPT Image 2.6](/models/gpt-image-2-6) (`gpt-image-2.6`), which accepts all of them and starts at 14 credits per image.
+- OpenAPI `v1.6.2` updates the request schema.
+
+</Update>
+
 <Update label="December 18, 2026">
 
 ### Muse Video 2 and Kling 4.5 Preview

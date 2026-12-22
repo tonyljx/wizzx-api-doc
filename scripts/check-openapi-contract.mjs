@@ -189,6 +189,8 @@ const gptImage2 = schemas.GPTImage2SubmitRequest;
 assert.deepEqual(gptImage2.required, ["prompt"]);
 assert.deepEqual(gptImage2.properties.resolution.enum, ["1K", "2K", "4K"]);
 assert.equal(gptImage2.properties.aspect_ratio.enum.length, 11);
+assert.deepEqual(gptImage2.properties.quality.enum, ["auto", "low"]);
+assert.deepEqual(gptImage2.properties.output_format.enum, ["png"]);
 
 const grok = schemas.GrokImagineVideo15SubmitRequest;
 assert.deepEqual(grok.required, ["prompt"]);

@@ -6,6 +6,6 @@ openapi: "POST /api/v1/task/submit/gpt-image-2"
 
 ## 提交任务
 
-`prompt` 必填。图片生成时省略 `image_urls`；图片编辑时最多传入 10 个公网 HTTP(S) 图片 URL。可通过 `resolution`（默认 `1K`，可选 `2K`、`4K`）与 `aspect_ratio`（默认 `auto`）控制输出尺寸；兼容 1K `size` 预设（`1024x1024`、`1536x1024`、`1024x1536`）在未与 `2K`/`4K` 或冲突 `aspect_ratio` 混用时仍可使用。每个被接受的请求生成一张图片。
+`prompt` 必填。图片生成时省略 `image_urls`；图片编辑时最多传入 10 个公网 HTTP(S) 图片 URL。可通过 `resolution`（默认 `1K`，可选 `2K`、`4K`）与 `aspect_ratio`（默认 `auto`）控制输出尺寸；兼容 1K `size` 预设（`1024x1024`、`1536x1024`、`1024x1536`）在未与 `2K`/`4K` 或冲突 `aspect_ratio` 混用时仍可使用。每个被接受的请求生成一张 PNG 图片。`quality` 可传 `auto` 或 `low`；需要 `medium`、`high`、`jpeg` 或 `webp` 时，请使用 [GPT Image 2.6](/zh/models/gpt-image-2-6)。
 
-网关按 `resolution` 每次请求计费：1K = 9、2K = 24、4K = 34 积分。`quality`、`aspect_ratio`、`output_format` 与输入图数量不影响价格。具体积分以 `/pricing` 为准。
+网关按 `resolution` 每次请求计费：1K = 9、2K = 24、4K = 34 积分。`aspect_ratio` 与输入图数量不影响价格。具体积分以 `/pricing` 为准。

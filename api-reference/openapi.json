@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wizzx AI API",
-    "version": "1.6.1",
+    "version": "1.6.2",
     "description": "Wizzx asynchronous image, video, and audio generation API. Model keys are placed in the submit URL. Submit returns a Wizzx task_id; poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. Add callback_url to a submit request to receive the signed task result as a webhook (Standard Webhooks) once the task finishes; see the Webhooks guide. Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
     "license": {
       "name": "MIT",
@@ -4192,8 +4192,7 @@
               "example": {
                 "prompt": "An orange mechanical keyboard on a dark desk",
                 "aspect_ratio": "3:2",
-                "resolution": "2K",
-                "quality": "high"
+                "resolution": "2K"
               }
             }
           }
@@ -22162,18 +22161,18 @@
             "type": "string",
             "enum": [
               "auto",
-              "low",
-              "medium",
-              "high"
-            ]
+              "low"
+            ],
+            "default": "auto",
+            "description": "Both values render at the default quality. medium and high return 422; use gpt-image-2.6 for them."
           },
           "output_format": {
             "type": "string",
             "enum": [
-              "png",
-              "jpeg",
-              "webp"
-            ]
+              "png"
+            ],
+            "default": "png",
+            "description": "jpeg and webp return 422; use gpt-image-2.6 for them."
           },
           "callback_url": {
             "$ref": "#/components/schemas/CallbackURL"

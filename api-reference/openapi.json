@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Wizzx AI API",
-    "version": "1.6.2",
+    "version": "1.6.3",
     "description": "Wizzx asynchronous image, video, and audio generation API. Model keys are placed in the submit URL. Submit returns a Wizzx task_id; poll that ID through GET /api/v1/task/{task_id} or POST /api/v1/task/status. Pass an optional Idempotency-Key header on paid submissions to prevent duplicate billing. Add callback_url to a submit request to receive the signed task result as a webhook (Standard Webhooks) once the task finishes; see the Webhooks guide. Authentication uses a Wizzx API key in the Authorization: Bearer <key> header.",
     "license": {
       "name": "MIT",
@@ -28056,7 +28056,7 @@
         "required": [
           "prompt"
         ],
-        "description": "Alibaba Wan 3.0 multimodal video generation (2-30s). Billed per second by resolution: 480p = 65, 720p = 129, 1080p = 257 credits/s.",
+        "description": "Alibaba Wan 3.0 multimodal video generation (2-30s). Billed per second by resolution: 480p = 45, 720p = 90, 1080p = 180 credits/s.",
         "properties": {
           "prompt": {
             "type": "string",
@@ -28143,7 +28143,7 @@
         "required": [
           "prompt"
         ],
-        "description": "Alibaba Wan 3.0 Prime flagship video generation (2-30s). Billed per second by resolution: 480p = 97, 720p = 194, 1080p = 388 credits/s.",
+        "description": "Alibaba Wan 3.0 Prime flagship video generation (2-30s). Billed per second by resolution: 480p = 68, 720p = 140, 1080p = 280 credits/s.",
         "properties": {
           "prompt": {
             "type": "string",

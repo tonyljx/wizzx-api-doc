@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.6.2",
+  version: "1.6.3",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -2818,7 +2818,7 @@ Object.assign(api.components.schemas, {
     additionalProperties: false,
     required: ["prompt"],
     description:
-      "Alibaba Wan 3.0 multimodal video generation (2-30s). Billed per second by resolution: 480p = 65, 720p = 129, 1080p = 257 credits/s.",
+      "Alibaba Wan 3.0 multimodal video generation (2-30s). Billed per second by resolution: 480p = 45, 720p = 90, 1080p = 180 credits/s.",
     properties: {
       prompt: charLimitedPrompt(20000),
       first_frame_image: publicUrl,
@@ -2840,7 +2840,7 @@ Object.assign(api.components.schemas, {
     additionalProperties: false,
     required: ["prompt"],
     description:
-      "Alibaba Wan 3.0 Prime flagship video generation (2-30s). Billed per second by resolution: 480p = 97, 720p = 194, 1080p = 388 credits/s.",
+      "Alibaba Wan 3.0 Prime flagship video generation (2-30s). Billed per second by resolution: 480p = 68, 720p = 140, 1080p = 280 credits/s.",
     properties: {
       prompt: charLimitedPrompt(20000),
       first_frame_image: publicUrl,
